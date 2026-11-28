@@ -149,6 +149,8 @@ function renderHeader(){
      sub:S.collections.map(function(c){ return {label:L(c.name), href:'collections.html#'+c.id}; })},
     {key:'life', label:t('life'), href:'life.html',
      sub:S.life.albums.map(function(a){ return {label:L(a.name), href:'life.html#'+a.id}; })},
+    {key:'tools', label:t('tools'), href:'tools.html',
+     sub:[{label:t('time_h'), href:'tools.html#time'}, {label:t('unit_h'), href:'tools.html#units'}, {label:t('latex_h'), href:'tools.html#latex'}]},
     {key:'career', label:t('career'), href:'career.html'},
     {key:'about', label:t('about'), href:'about.html'}
   ];
@@ -943,8 +945,11 @@ function renderContact(){
   onHash(null);
 }
 
+/* ---- Tools (the converters are in tools.js, which only tools.html loads) ---- */
+function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash}); }
+
 /* ================= Render everything, and switch language ================= */
-var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact};
+var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact, tools:renderTools};
 function renderAll(){
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
   document.title = t('title_' + page);

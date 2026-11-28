@@ -494,3 +494,57 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .az-l{width:48px}
 }
 @media (prefers-reduced-motion:reduce){.az-tab,.az-list{transition:none!important}}
+
+/* ---------- tools ---------- */
+.tools{max-width:640px;padding-bottom:72px}
+#toolViews{margin-top:24px}
+.tool{min-width:0;padding:28px;border:1px solid var(--rule);border-radius:8px}
+.tool h2{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:1.4rem;line-height:1.2;letter-spacing:-.01em}
+.tool-p{margin:6px 0 20px;color:var(--graphite);font-size:1rem}
+.tf{display:flex;flex-direction:column;gap:6px;min-width:0;font:500 .85rem var(--display);color:var(--graphite)}
+.tool select,.tool input{width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid var(--graphite);border-radius:4px;background:var(--paper);color:var(--ink);font:500 1rem var(--display)}
+.tool input[type="date"],.tool input[type="time"]{-webkit-appearance:none;appearance:none;line-height:44px}
+.tool input::-webkit-date-and-time-value{text-align:left}
+.tool-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.swap{width:46px;height:46px;border:1px solid var(--rule);border-radius:4px;background:transparent;cursor:pointer;font:500 1.2rem var(--display)}
+.swap:hover{border-color:var(--ink)}
+.tool-when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:14px}
+.tool-when .btn{grid-column:1/-1}
+.result{margin-top:20px;padding:18px 20px;border-radius:6px;background:var(--paper-2)}
+.result-zone{font:500 .9rem var(--display);color:var(--graphite)}
+.result-big{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:clamp(2.2rem,5vw,3rem);line-height:1.15;font-variant-numeric:tabular-nums}
+.result-sub{font:500 .95rem/1.5 var(--display);color:var(--graphite);overflow-wrap:anywhere}
+.result-note{margin-top:10px;font:500 .95rem/1.5 var(--display);color:var(--err)}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:20px}
+.conv-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tool .conv-side input{height:60px;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.conv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
+.tool .chips{gap:6px}
+.tool .chip{padding:7px 11px;font-size:.85rem}
+@media (max-width:560px){
+  .tool{padding:20px 16px}
+  .tool-row{grid-template-columns:minmax(0,1fr)}
+  .tool-row .swap{justify-self:center}
+  .tool-row .swap,.conv .swap{transform:rotate(90deg)}
+  .conv{grid-template-columns:minmax(0,1fr)}
+  .conv .swap{justify-self:center}
+}
+.tool textarea{display:block;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid var(--graphite);border-radius:4px;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--mono)}
+.tex-ex{margin-top:10px}
+.tex-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.tool input[type="color"]{padding:5px;cursor:pointer}
+.tex-preview{display:flex;min-height:150px;max-height:420px;margin:16px 0 8px;padding:16px;overflow:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2)}
+/* checkerboard behind the picture shows which parts are transparent */
+.tex-preview.has{background:#fff repeating-conic-gradient(#e4e8e8 0 25%,#fff 0 50%) 0 0/20px 20px}
+.tex-preview.has.dark{background:#1b2023 repeating-conic-gradient(#2a3135 0 25%,#1b2023 0 50%) 0 0/20px 20px}
+.tex-preview img{display:block;height:auto;margin:auto}
+.tex-preview p{margin:auto;text-align:center;font:500 .95rem/1.5 var(--display);color:var(--graphite);overflow-wrap:anywhere}
+.tex-preview p.bad{color:var(--err)}
+.tex-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tex-acts .btn{flex:1 1 150px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.tex-foot{margin-top:14px;font-size:.9rem;line-height:1.5;color:var(--graphite)}
+@media (max-width:480px){.tex-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.tex-opts .tf:first-child{grid-column:1/-1}}
+
+/* six menu items: keep the header on one line on narrow desktop windows */
+@media (min-width:901px) and (max-width:1060px){.top-in{gap:12px}.nav{gap:8px}.nav-list{gap:0}.nav-link{padding-left:7px;padding-right:3px;font-size:.88rem}.nav-item:not(.has-sub) .nav-link{padding-right:7px}.caret{width:20px}.caret::before{left:6px}}
