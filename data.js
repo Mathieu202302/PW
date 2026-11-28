@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new longer code (four parts, like 1.8897.288.90; the middle numbers can be anything) and the new date. */
-  version: {number: '1.5078.4217993340815.12403150145792', date: '2026-11-28'},
+  version: {number: '1.8441.9724027890853.81669202547222', date: '2026-11-28'},
 
   /* Opening screen of the home page: a full-screen photo with the word Welcome written over it.
      drive is the file id of the photo; pos is the part of the photo kept in view (x y). */
@@ -394,7 +394,7 @@ window.SITE = {
 
   /* Collections: each has items. Items without src show generated placeholder art (kind: bricks or car). */
   collections: [
-    {id: 'lego', cover: 'l13', art: 'Claude_cover_lego.jpg', name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
+    {id: 'lego', cover: 'l13', art: 'Claude_cover_lego.jpg?v=3', name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
      /* My LEGO shop, shown below this collection's photos. The block stays hidden if url is empty. */
      shop: {url: 'https://mall.iopenmall.tw/020343/', title: {en: 'My LEGO shop', zh: '我的樂高商店'}, text: {en: 'Come take a look at my online shop in Taiwan!', zh: '歡迎來逛逛我在台灣的線上商店！'}},
      items: [
