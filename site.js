@@ -738,7 +738,7 @@ function playYouTube(box){
   box.innerHTML = ''; box.appendChild(f); f.focus();
 }
 function renderCollections(){
-  main.innerHTML = '<div class="shell">' + pageHead(t('coll_h'), t('coll_p')) +
+  main.innerHTML = '<div class="shell">' + pageHead(t('coll_h')) +
     '<nav class="chips" id="chips" aria-label="'+esc(t('colls_aria'))+'"></nav><p class="count" id="count" aria-live="polite"></p><div class="albums two" id="collcards"></div><div id="colls"></div><div style="height:48px"></div></div>';
   var lists = {}, prevH = null;
   function draw(){
