@@ -20,11 +20,14 @@ function alignIcon(x){
   return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
     '<path d="M'+x[0]+' 6h'+len[0]+'M'+x[1]+' 12h'+len[1]+'M'+x[2]+' 18h'+len[2]+'"/></svg>';
 }
+var NUMS = [{id:'off', key:'tex_num_off'}, {id:'left', key:'tex_left'}, {id:'right', key:'tex_right'}];
+var NUM_GAP = 2000;   /* space between the equations and their numbers, in thousandths of the text size */
 var MAX_SIDE = 8192, MAX_AREA = 16000000;   /* iPhone browsers cannot make a larger canvas than about this */
 
 function saved(){ try{ return sessionStorage.getItem('texSource'); }catch(e){ return null; } }
 var first = saved();
-var state = {src: first === null ? EXAMPLES[0].src : first, size:'128', align:'center', color:'#000000', bg:'transparent'};
+var state = {src: first === null ? EXAMPLES[0].src : first, size:'128', align:'center', color:'#000000', bg:'transparent',
+  gap:3, num:'off', start:'1'};   /* gap: extra space between lines, in tenths of the text size */
 
 var loading = null;
 function loadMathJax(){
@@ -113,34 +116,87 @@ function toSvg(src){
     return svg;
   });
 }
-/* One drawing per line, made in order so that a \newcommand on one line works on the lines below it. */
-function toSvgs(lines){
+/* Takes \notag, \nonumber and \tag{...} out of a line. skip: no number for this line. tag: the writer's own label. */
+function readTag(src){
+  var out = '', skip = false, tag = null, star = false, inside = 0;
+  for(var i = 0; i < src.length; i++){
+    if(src.charAt(i) !== '\\'){ out += src.charAt(i); continue; }
+    var m = /^[A-Za-z]+/.exec(src.slice(i + 1)), word = m ? m[0] : '';
+    if(word === 'notag' || word === 'nonumber'){ skip = true; i += word.length; continue; }
+    if(word === 'begin') inside++; else if(word === 'end' && inside > 0) inside--;
+    if(word === 'tag' && tag === null && !inside){   /* a label on one row of a block cannot be placed, so it is left in and reported */
+      var open = /^\*?\s*\{/.exec(src.slice(i + 4));
+      if(open){
+        var from = i + 4 + open[0].length, j = from, d = 1;
+        for(; j < src.length; j++){
+          var c = src.charAt(j);
+          if(c === '\\') j++; else if(c === '{') d++; else if(c === '}' && !--d) break;
+        }
+        if(!d){ tag = src.slice(from, j); star = open[0].charAt(0) === '*'; i = j; continue; }
+      }
+    }
+    if(word){ out += '\\' + word; i += word.length; } else { out += src.substr(i, 2); i++; }
+  }
+  return {src: out.trim(), skip: skip, tag: tag, star: star};
+}
+
+function draws(svg){
+  var vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  return vb[2] > 0 && vb[3] > 0 && !!svg.querySelector('path, text, rect, line, use');
+}
+
+/* One drawing per line, made in order so that a \newcommand on one line works on the lines below it.
+   When numbers is true, lines are numbered from first; a \tag{...} label is shown either way. */
+function toSvgs(lines, numbers, first){
   if(window.MathJax.texReset) window.MathJax.texReset();
   var done = [];
   return lines.reduce(function(chain, l){
     return chain.then(function(){
-      return toSvg(l.src).then(function(svg){ done.push({svg: svg, space: l.space}); }, function(err){ if(lines.length > 1 && err) err.line = l.line; throw err; });
+      var read = readTag(l.src);
+      return toSvg(read.src).then(function(svg){
+        var part = {svg: svg, space: l.space, label: null};
+        done.push(part);
+        if(!draws(svg)) return null;   /* a line holding only definitions draws nothing and gets no number */
+        var text = null;
+        if(read.tag !== null) text = read.star ? read.tag : '(' + read.tag + ')';
+        else if(numbers && !read.skip) text = '(' + (first++) + ')';
+        return text === null ? null : toSvg('\\text{' + text + '}').then(function(label){ part.label = label; });
+      }).catch(function(err){ if(lines.length > 1 && err) err.line = l.line; throw err; });
     });
   }, Promise.resolve()).then(function(){ return done; });
 }
 
+/* Size of one drawing: w and h, and how far it reaches above (up) and below (down) the baseline. */
+function measure(svg){
+  var vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  return {svg: svg, w: vb[2], h: vb[3], up: -vb[1], down: vb[3] + vb[1]};
+}
+
 /* Places the lines under each other. All lengths are in thousandths of the text size, as in the viewBox.
-   Each line gets at least the height and depth of ordinary text, so short lines are not crowded together. */
-function layout(parts, align){
-  var rows = parts.map(function(p){
-    var vb = p.svg.getAttribute('viewBox').split(/\s+/).map(Number);
-    return {svg: p.svg, space: p.space, w: vb[2], h: vb[3], up: -vb[1], down: vb[3] + vb[1]};
-  }).filter(function(r){ return r.w > 0 && r.h > 0 && r.svg.querySelector('path, text, rect, line, use'); });   /* a line holding only definitions draws nothing */
-  var W = 0, H = 0, base = 0;
-  rows.forEach(function(r){ W = Math.max(W, r.w); });
+   Each line gets at least the height and depth of ordinary text, so short lines are not crowded together.
+   Equations are aligned within their own column; numbers form a second column on the left or right.
+   A number sits on the same baseline as its equation. Returns every drawing with its place. */
+function layout(parts, align, gap, side){
+  var rows = parts.filter(function(p){ return draws(p.svg); }).map(function(p){
+    var eq = measure(p.svg), no = p.label ? measure(p.label) : null;
+    return {eq: eq, no: no, space: p.space, up: Math.max(eq.up, no ? no.up : 0), down: Math.max(eq.down, no ? no.down : 0)};
+  });
+  var eqW = 0, noW = 0, H = 0, base = 0, items = [];
+  rows.forEach(function(r){ eqW = Math.max(eqW, r.eq.w); if(r.no) noW = Math.max(noW, r.no.w); });
+  var col = noW ? noW + NUM_GAP : 0, W = eqW + col;
   rows.forEach(function(r, i){
     if(!i) base = r.up;
-    else base += Math.max(rows[i - 1].down, 250) + Math.max(r.up, 750) + 300 + r.space * 1000;
-    r.x = align === 'left' ? 0 : align === 'right' ? W - r.w : (W - r.w) / 2;
-    r.y = base - r.up;
-    H = Math.max(H, r.y + r.h);
+    else base += Math.max(rows[i - 1].down, 250) + Math.max(r.up, 750) + gap + r.space * 1000;
+    r.eq.x = (side === 'left' ? col : 0) + (align === 'left' ? 0 : align === 'right' ? eqW - r.eq.w : (eqW - r.eq.w) / 2);
+    if(r.no) r.no.x = side === 'left' ? 0 : W - r.no.w;
+    [r.eq, r.no].forEach(function(d){
+      if(!d) return;
+      d.y = base - d.up;
+      H = Math.max(H, d.y + d.h);
+      items.push(d);
+    });
   });
-  return {rows: rows, w: W, h: H};
+  return {items: items, w: W, h: H};
 }
 
 function loadImage(r, w, h, color){
@@ -157,19 +213,19 @@ function loadImage(r, w, h, color){
   });
 }
 
-function toPng(parts, px, color, bg, align){
-  var box = layout(parts, align);
-  if(!box.rows.length) return Promise.reject(new Error('nothing'));
+function toPng(parts, px, color, bg, align, gap, side){
+  var box = layout(parts, align, gap, side);
+  if(!box.items.length) return Promise.reject(new Error('nothing'));
   var u = px / 1000, pad = px * 0.25;
   var W = box.w * u + 2 * pad, H = box.h * u + 2 * pad;
   var k = Math.min(1, MAX_SIDE / W, MAX_SIDE / H, Math.sqrt(MAX_AREA / (W * H)));
   var v = u * k;
-  return Promise.all(box.rows.map(function(r){ return loadImage(r, r.w * v, r.h * v, color); })).then(function(imgs){
+  return Promise.all(box.items.map(function(r){ return loadImage(r, r.w * v, r.h * v, color); })).then(function(imgs){
     var c = document.createElement('canvas');
     c.width = Math.max(1, Math.floor(W * k)); c.height = Math.max(1, Math.floor(H * k));
     var g = c.getContext('2d');
     if(bg !== 'transparent'){ g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
-    box.rows.forEach(function(r, i){ g.drawImage(imgs[i], pad * k + r.x * v, pad * k + r.y * v, r.w * v, r.h * v); });
+    box.items.forEach(function(r, i){ g.drawImage(imgs[i], pad * k + r.x * v, pad * k + r.y * v, r.w * v, r.h * v); });
     return new Promise(function(resolve, reject){
       c.toBlob(function(blob){ if(blob) resolve({blob: blob, w: c.width, h: c.height, scale: k}); else reject(new Error('canvas')); }, 'image/png');
     });
@@ -189,6 +245,11 @@ function html(ctx){
     '<p class="tex-hint" id="texHint">'+esc(t('tex_hint'))+'</p>' +
     '<div class="tf tex-align"><span id="texAlignL">'+esc(t('tex_align'))+'</span><div class="seg" role="group" aria-labelledby="texAlignL">' + ALIGNS.map(function(a){
       return '<button type="button" data-align="'+a.id+'" aria-pressed="'+(a.id === state.align)+'">'+alignIcon(a.bars)+'<span>'+esc(t(a.key))+'</span></button>'; }).join('') + '</div></div>' +
+    '<div class="tex-nums"><div class="tf"><span id="texNumL">'+esc(t('tex_num'))+'</span><div class="seg" role="group" aria-labelledby="texNumL">' + NUMS.map(function(n){
+      return '<button type="button" data-num="'+n.id+'" aria-pressed="'+(n.id === state.num)+'"><span>'+esc(t(n.key))+'</span></button>'; }).join('') + '</div></div>' +
+      '<label class="tf" id="texStartBox"'+(state.num === 'off' ? ' hidden' : '')+'><span>'+esc(t('tex_start'))+'</span><input type="number" id="texStart" min="0" max="9999" step="1" inputmode="numeric" value="'+esc(state.start)+'"></label></div>' +
+    '<p class="tex-hint" id="texNumHint"'+(state.num === 'off' ? ' hidden' : '')+'>'+esc(t('tex_num_hint'))+'</p>' +
+    '<label class="tf tex-gap"><span>'+esc(t('tex_gap'))+' <output id="texGapOut" for="texGap">'+gapText()+'</output></span><input type="range" id="texGap" min="0" max="20" step="1" value="'+state.gap+'" aria-valuetext="'+gapText()+'"></label>' +
     '<div class="chips tex-ex" role="group" aria-label="'+esc(t('tex_examples'))+'">' + EXAMPLES.map(function(x, i){ return '<button type="button" class="chip" data-ex="'+i+'">'+esc(t(x.key))+'</button>'; }).join('') + '</div>' +
     '<div class="tex-opts">' +
       '<label class="tf"><span>'+esc(t('tex_size'))+'</span><select id="texSize">' + SIZES.map(function(s){ return opt(s[0], t(s[1]), state.size); }).join('') + '</select></label>' +
@@ -203,6 +264,9 @@ function html(ctx){
     '<p class="result-sub" id="texDone" role="status"></p>' +
     '<p class="tex-foot">'+esc(t('tex_foot'))+'</p></section>';
 }
+
+function gapText(){ return (state.gap / 10).toFixed(1) + ' em'; }
+function startNumber(){ var n = parseInt(state.start, 10); return n >= 0 && n <= 9999 ? n : 1; }
 
 /* Sets up the tool's controls. Returns a function to call each time the tool is shown. */
 function bind(ctx){
@@ -228,12 +292,13 @@ function bind(ctx){
   /* while a new picture is being made, the buttons must not hand out the old one */
   function hold(){ down.removeAttribute('href'); down.setAttribute('aria-disabled', 'true'); copyBtn.hidden = true; shareBtn.hidden = true; blob = null; done.textContent = ''; }
   function render(){
-    var n = ++seq, lines = splitLines(state.src), px = +state.size, color = state.color, bg = state.bg, align = state.align;
+    var n = ++seq, lines = splitLines(state.src), px = +state.size, color = state.color, bg = state.bg, align = state.align,
+        gap = state.gap * 100, side = state.num === 'left' ? 'left' : 'right', numbers = state.num !== 'off', first = startNumber();
     if(!lines.length){ off(t('tex_empty')); return; }
     if(img.hidden) off(t('tex_loading')); else hold();
     loadMathJax().then(function(){
       if(n !== seq || !src.isConnected) return null;
-      return toSvgs(lines).then(function(parts){ return toPng(parts, px, color, bg, align); });
+      return toSvgs(lines, numbers, first).then(function(parts){ return toPng(parts, px, color, bg, align, gap, side); });
     }).then(function(out){
       if(!out || n !== seq || !src.isConnected) return;
       if(url) URL.revokeObjectURL(url);
@@ -276,6 +341,22 @@ function bind(ctx){
       clearTimeout(timer); render();
     });
   });
+  var numBtns = $$('[data-num]', ctx.main);
+  numBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = b.getAttribute('data-num'); if(n === state.num) return;
+      state.num = n;
+      numBtns.forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      $('#texStartBox').hidden = $('#texNumHint').hidden = n === 'off';
+      clearTimeout(timer); render();
+    });
+  });
+  $('#texStart').addEventListener('input', function(){ state.start = this.value; later(); });
+  $('#texGap').addEventListener('input', function(){
+    state.gap = +this.value;
+    $('#texGapOut').textContent = gapText(); this.setAttribute('aria-valuetext', gapText());
+    later();
+  });
   $('#texBg').addEventListener('change', function(){ state.bg = this.value; render(); });
   copyBtn.addEventListener('click', function(){
     if(!blob) return;
@@ -288,5 +369,5 @@ function bind(ctx){
   return function(){ if(!started){ started = true; render(); } };
 }
 
-window.LATEX = {html: html, bind: bind, _test: {strip: strip, splitLines: splitLines}};
+window.LATEX = {html: html, bind: bind, _test: {strip: strip, splitLines: splitLines, readTag: readTag}};
 })();

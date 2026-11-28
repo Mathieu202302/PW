@@ -1,4 +1,4 @@
-/* Tools page: Taiwan and US time converter, unit converter, and LaTeX to PNG (in latex.js). Everything is worked out in the visitor's
+/* Tools page: TW-US time converter with live clocks, unit converter, and LaTeX to PNG (in latex.js). Everything is worked out in the visitor's
    browser; nothing typed here is sent anywhere. Interface text is in i18n.js. */
 (function(){
 'use strict';
@@ -71,6 +71,26 @@ function parseNum(s){
   return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
 }
 
+/* ---- live clocks ---- */
+/* Hand positions in degrees clockwise from 12, for a clock reading as returned by wallAt. */
+function handAngles(wall){
+  var d = new Date(wall), h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds();
+  return {h: (h % 12) * 30 + m / 2 + s / 120, m: m * 6 + s / 10, s: s * 6};
+}
+function dial(){
+  var s = '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle class="face" cx="100" cy="100" r="97"/>';
+  for(var i = 0; i < 60; i++) s += '<path class="tick'+(i % 5 ? '' : ' major')+'" d="M100 9v'+(i % 5 ? 4 : 9)+'" transform="rotate('+(i * 6)+' 100 100)"/>';
+  for(var n = 1; n <= 12; n++){
+    var a = n * Math.PI / 6;
+    s += '<text x="'+(100 + 68 * Math.sin(a)).toFixed(1)+'" y="'+(100 - 68 * Math.cos(a)).toFixed(1)+'">'+n+'</text>';
+  }
+  return s + '<path class="hand hour" data-hand="h" d="M100 108V55"/><path class="hand minute" data-hand="m" d="M100 111V30"/>' +
+    '<path class="hand second" data-hand="s" d="M100 118V24"/><circle class="pin" cx="100" cy="100" r="5"/></svg>';
+}
+function clockBox(id){
+  return '<div class="clock" id="clock'+id+'"><p class="clock-place"></p>' + dial() + '<p class="clock-digi"></p><p class="clock-date"></p></div>';
+}
+
 /* ================= Cover pictures =================
    Drawn here as SVG (3:2), so the cards need no extra picture files. The lower part stays quiet for the card's caption. */
 function svg(bg1, bg2, body){
@@ -127,7 +147,7 @@ function initState(){
   setNow();
 }
 
-var timer = null;
+var timer = null, clockTimer = null;
 function render(ctx){
   var $ = ctx.$, $$ = ctx.$$, esc = ctx.esc, t = ctx.t, lang = ctx.lang;
   if(!state) initState();
@@ -141,7 +161,10 @@ function render(ctx){
       return '<a class="album" href="#'+x.id+'"><img src="'+x.cover()+'" alt=""><span class="album-cap"><b>'+esc(t(x.name))+'</b><span>'+esc(t(x.note))+'</span></span></a>';
     }).join('') + '</div>' +
     '<div class="tools" id="toolViews">' +
-    '<section class="tool" id="tool-time" aria-labelledby="timeH"><h2 id="timeH">'+esc(t('time_h'))+'</h2><p class="tool-p">'+esc(t('time_p'))+'</p>' +
+    '<section class="tool" id="tool-time" aria-labelledby="timeH"><h2 id="timeH">'+esc(t('time_h'))+'</h2>' +
+      '<p class="result-zone clocks-h" id="clocksH">'+esc(t('clock_h'))+'</p>' +
+      '<div class="clocks" role="group" aria-labelledby="clocksH">' + clockBox('A') + clockBox('B') + '</div>' +
+      '<p class="tool-p">'+esc(t('time_p'))+'</p>' +
       '<div class="tool-row">' +
         '<label class="tf"><span>'+esc(t('time_from'))+'</span><select id="tzFrom">'+opts(zoneOpts, state.from)+'</select></label>' +
         '<button type="button" class="swap" id="tzSwap" aria-label="'+esc(t('swap'))+'" title="'+esc(t('swap'))+'">⇄</button>' +
@@ -170,6 +193,28 @@ function render(ctx){
   function zoneName(id){ return t(ZONES.filter(function(z){ return z.id === id; })[0].key); }
   function clockText(ms, tz){ return new Intl.DateTimeFormat(locale, {timeZone:tz, hour:'numeric', minute:'2-digit', hour12:true}).format(new Date(ms)); }
   function dateText(ms, tz){ return new Intl.DateTimeFormat(locale, {timeZone:tz, weekday:'short', year:'numeric', month:'short', day:'numeric'}).format(new Date(ms)); }
+  /* The two clocks show the current time in the places chosen under From and To. */
+  var digiFmt = {};
+  function paintClock(el, tz, now){
+    /* "(LA, SD)" stays together: if the name needs two lines, the break comes before the bracket */
+    el.querySelector('.clock-place').innerHTML = esc(zoneName(tz)).replace(/\s?[(（].*$/, function(x){ return (x.charAt(0) === ' ' ? ' ' : '<wbr>') + '<span>' + x.trim() + '</span>'; });
+    var ang = handAngles(wallAt(now, tz));
+    ['h', 'm', 's'].forEach(function(k){ el.querySelector('[data-hand='+k+']').setAttribute('transform', 'rotate(' + ang[k].toFixed(2) + ' 100 100)'); });
+    var f = digiFmt[tz] || (digiFmt[tz] = new Intl.DateTimeFormat(locale, {timeZone:tz, hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true}));
+    /* AM / PM is set in smaller type so the time fits on narrow phones */
+    el.querySelector('.clock-digi').innerHTML = f.formatToParts(new Date(now)).map(function(p){
+      return p.type === 'dayPeriod' ? '<small>' + esc(p.value) + '</small>' : esc(p.value);
+    }).join('');
+    el.querySelector('.clock-date').textContent = new Intl.DateTimeFormat(locale, {timeZone:tz, weekday:'short', month:'short', day:'numeric'}).format(new Date(now));
+  }
+  var boxA = $('#clockA'), boxB = $('#clockB');
+  function paintClocks(){ var now = Date.now(); paintClock(boxA, state.from, now); paintClock(boxB, state.to, now); }
+  /* each step is timed to land just after the next full second, so both clocks change together and do not drift */
+  function tick(){
+    if(!boxA.isConnected) return;
+    paintClocks();
+    clockTimer = setTimeout(tick, 1005 - Date.now() % 1000);
+  }
   function showTime(){
     dEl.value = state.date; tEl.value = state.time;
     var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(state.date), n = /^(\d\d):(\d\d)/.exec(state.time);
@@ -190,7 +235,7 @@ function render(ctx){
   }
   function manual(){ state.live = false; state.date = dEl.value; state.time = tEl.value; showTime(); }
   dEl.addEventListener('input', manual); tEl.addEventListener('input', manual);
-  function zonesChanged(){ if(state.live) setNow(); showTime(); }
+  function zonesChanged(){ if(state.live) setNow(); showTime(); paintClocks(); }
   fromEl.addEventListener('change', function(){ state.from = fromEl.value; zonesChanged(); });
   toEl.addEventListener('change', function(){ state.to = toEl.value; zonesChanged(); });
   $('#tzSwap').addEventListener('click', function(){
@@ -199,6 +244,8 @@ function render(ctx){
   $('#tzNow').addEventListener('click', function(){ state.live = true; setNow(); showTime(); });
   if(state.live) setNow();
   showTime();
+  clearTimeout(clockTimer);
+  tick();
   clearInterval(timer);
   timer = setInterval(function(){
     if(!dEl.isConnected){ clearInterval(timer); return; }
@@ -272,5 +319,5 @@ function render(ctx){
   draw();
 }
 
-window.TOOLS = {render: render, _test: {instantsFor: instantsFor, offsetMin: offsetMin, wallAt: wallAt, convert: convert, tidy: tidy, parseNum: parseNum, UNITS: UNITS}};
+window.TOOLS = {render: render, _test: {instantsFor: instantsFor, offsetMin: offsetMin, wallAt: wallAt, convert: convert, tidy: tidy, parseNum: parseNum, handAngles: handAngles, UNITS: UNITS}};
 })();
