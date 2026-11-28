@@ -530,7 +530,16 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .conv .swap{justify-self:center}
 }
 .tool textarea{display:block;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid var(--graphite);border-radius:4px;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--mono)}
+.tex-hint{margin-top:6px;font:500 .85rem var(--display);color:var(--graphite)}
 .tex-ex{margin-top:10px}
+.tool .tex-align{margin-top:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--graphite);border-radius:4px;overflow:hidden}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 8px;border:0;border-left:1px solid var(--graphite);background:transparent;cursor:pointer;font:500 .95rem var(--display);color:var(--ink)}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--paper-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline-offset:-4px;outline-color:var(--teal)}
+.seg svg{flex:none}
 .tex-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .tool input[type="color"]{padding:5px;cursor:pointer}
 .tex-preview{display:flex;min-height:150px;max-height:420px;margin:16px 0 8px;padding:16px;overflow:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2)}
@@ -544,6 +553,7 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 .tex-acts .btn{flex:1 1 150px}
 .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .tex-foot{margin-top:14px;font-size:.9rem;line-height:1.5;color:var(--graphite)}
+
 @media (max-width:480px){.tex-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.tex-opts .tf:first-child{grid-column:1/-1}}
 
 /* six menu items: keep the header on one line on narrow desktop windows */
