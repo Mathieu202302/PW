@@ -665,3 +665,8 @@ body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-
 /* an open collection needs no second line right below the tabs */
 body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;margin-top:0}
 
+/* designed collection covers: the picture already shows the title, so only the item count sits on it */
+.album.has-art .album-cap{padding-top:36px}
+/* in English the title stays for screen readers only; the Chinese page keeps its visible Chinese title */
+html:not([lang="zh-Hant-TW"]) .album.has-art .album-cap b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+

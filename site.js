@@ -755,7 +755,9 @@ function renderCollections(){
       $('#count').textContent = t('coll_cards_count', S.collections.length);
       cards.innerHTML = S.collections.map(function(c){
         var cv = c.items.filter(function(it){ return it.id === c.cover; })[0] || c.items[0];
-        return '<a class="album" href="#'+c.id+'">' + (cv ? '<img src="'+srcOf(cv, 1200)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
+        /* a designed cover (c.art) already has the title in the picture; without one, the cover photo is shown */
+        var pic = c.art ? '<img src="'+esc(c.art)+'" alt="" width="1200" height="800">' : cv ? '<img src="'+srcOf(cv, 1200)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+        return '<a class="album'+(c.art ? ' has-art' : '')+'" href="#'+c.id+'">' + pic +
           '<span class="album-cap"><b>'+esc(L(c.name))+'</b><span>'+esc(t('item_count', c.items.length))+'</span></span></a>';
       }).join('');
       return;

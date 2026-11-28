@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new longer code (four parts, like 1.8897.288.90; the middle numbers can be anything) and the new date. */
-  version: {number: '1.2658.9940826985642.25421253453051', date: '2026-11-28'},
+  version: {number: '1.5078.4217993340815.12403150145792', date: '2026-11-28'},
 
   /* Opening screen of the home page: a full-screen photo with the word Welcome written over it.
      drive is the file id of the photo; pos is the part of the photo kept in view (x y). */
@@ -394,7 +394,7 @@ window.SITE = {
 
   /* Collections: each has items. Items without src show generated placeholder art (kind: bricks or car). */
   collections: [
-    {id: 'lego', cover: 'l13', name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
+    {id: 'lego', cover: 'l13', art: 'Claude_cover_lego.jpg', name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
      /* My LEGO shop, shown below this collection's photos. The block stays hidden if url is empty. */
      shop: {url: 'https://mall.iopenmall.tw/020343/', title: {en: 'My LEGO shop', zh: '我的樂高商店'}, text: {en: 'Come take a look at my online shop in Taiwan!', zh: '歡迎來逛逛我在台灣的線上商店！'}},
      items: [
@@ -451,7 +451,7 @@ window.SITE = {
         meta: {en: 'LEGO Icons 10300', zh: '樂高 Icons 10300'},
         caption: {en: 'The DeLorean, parked in front of Van Gogh\'s Starry Night (LEGO Ideas 21333).', zh: '停在梵谷《星夜》前的 DeLorean（《星夜》為 LEGO Ideas 21333）。'}}
      ]},
-    {id: 'model-car', cover: 'm25', land: 1, alpha: 1, name: {en: 'Model car', zh: '模型車'}, blurb: {en: '1/18 high-end model cars.', zh: '歡迎光臨馬修車庫！1/18 頂級品牌精品模型車。'},
+    {id: 'model-car', cover: 'm25', art: 'Claude_cover_model_car.jpg', land: 1, alpha: 1, name: {en: 'Model car', zh: '模型車'}, blurb: {en: '1/18 high-end model cars.', zh: '歡迎光臨馬修車庫！1/18 頂級品牌精品模型車。'},
      /* Shown at the top of this collection. id is the part after v= in the video link. */
      youtube: {id: 'gVmvFTwi5FQ', url: 'https://www.youtube.com/watch?v=gVmvFTwi5FQ',
                 channel: {id: 'UCHVu2xEPzSEkvoMBQZ6G0EQ', name: 'Matthew 馬修王'}},
