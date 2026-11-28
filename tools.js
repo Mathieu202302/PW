@@ -4,15 +4,17 @@
 'use strict';
 
 /* ================= Time ================= */
+/* at: latitude and longitude (east is positive) of the city whose sunrise and sunset colour that zone's clock dial.
+   They are the cities in the zone names, for example Taipei for Taiwan and Los Angeles for US Pacific. */
 var ZONES = [
-  {id:'Asia/Taipei', key:'tz_taipei'},
-  {id:'America/Los_Angeles', key:'tz_pacific'},
-  {id:'America/Denver', key:'tz_mountain'},
-  {id:'America/Phoenix', key:'tz_arizona'},
-  {id:'America/Chicago', key:'tz_central'},
-  {id:'America/New_York', key:'tz_eastern'},
-  {id:'America/Anchorage', key:'tz_alaska'},
-  {id:'Pacific/Honolulu', key:'tz_hawaii'}
+  {id:'Asia/Taipei', key:'tz_taipei', at:[25.033, 121.565]},
+  {id:'America/Los_Angeles', key:'tz_pacific', at:[34.052, -118.244]},
+  {id:'America/Denver', key:'tz_mountain', at:[39.739, -104.990]},
+  {id:'America/Phoenix', key:'tz_arizona', at:[33.448, -112.074]},
+  {id:'America/Chicago', key:'tz_central', at:[41.878, -87.630]},
+  {id:'America/New_York', key:'tz_eastern', at:[40.713, -74.006]},
+  {id:'America/Anchorage', key:'tz_alaska', at:[61.218, -149.900]},
+  {id:'Pacific/Honolulu', key:'tz_hawaii', at:[21.307, -157.858]}
 ];
 var fmtCache = {};
 function partsFmt(tz){
@@ -36,6 +38,31 @@ function instantsFor(wall, tz){
   if(found.length) return {kind: found.length > 1 ? 'twice' : 'ok', list: found};
   /* skipped reading: move it forward by the size of the jump */
   return {kind:'gap', list:[wall - Math.min.apply(null, offs) * 60000]};
+}
+
+/* How high the middle of the sun is above the horizon, in degrees, at a moment and place (NOAA solar equations). */
+function sunHeight(ms, lat, lon){
+  var rad = Math.PI / 180, sin = function(d){ return Math.sin(d * rad); }, cos = function(d){ return Math.cos(d * rad); };
+  var T = (ms / 864e5 + 2440587.5 - 2451545) / 36525;
+  var L = (280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360;
+  var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  var e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  var C = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+  var node = 125.04 - 1934.136 * T;
+  var along = L + C - 0.00569 - 0.00478 * sin(node);
+  var tilt = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - 0.001813 * T))) / 60) / 60 + 0.00256 * cos(node);
+  var decl = Math.asin(sin(tilt) * sin(along)) / rad;
+  var y = Math.pow(Math.tan(tilt / 2 * rad), 2);
+  var eqTime = 4 / rad * (y * sin(2 * L) - 2 * e * sin(M) + 4 * e * y * sin(M) * cos(2 * L) - 0.5 * y * y * sin(4 * L) - 1.25 * e * e * sin(2 * M));   /* minutes */
+  var utcMin = ((ms % 864e5) + 864e5) % 864e5 / 6e4;
+  var hourAngle = (utcMin + eqTime + 4 * lon) / 4 - 180;
+  return Math.asin(Math.max(-1, Math.min(1, sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(hourAngle)))) / rad;
+}
+/* Sunrise and sunset are when the sun's top edge crosses the horizon; allowing for the air bending light,
+   the middle of the sun is then 0.833 degrees below it. */
+function isDaytime(ms, tz){
+  var at = ZONES.filter(function(z){ return z.id === tz; })[0].at;
+  return sunHeight(ms, at[0], at[1]) > -0.833;
 }
 
 /* ================= Units ================= */
@@ -78,7 +105,7 @@ function handAngles(wall){
   return {h: (h % 12) * 30 + m / 2 + s / 120, m: m * 6 + s / 10, s: s * 6};
 }
 function dial(){
-  var s = '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle class="face" cx="100" cy="100" r="97"/>';
+  var s = '<svg viewBox="0 0 200 200" role="img" focusable="false" data-sky="day"><circle class="face" cx="100" cy="100" r="97"/>';
   for(var i = 0; i < 60; i++) s += '<path class="tick'+(i % 5 ? '' : ' major')+'" d="M100 9v'+(i % 5 ? 4 : 9)+'" transform="rotate('+(i * 6)+' 100 100)"/>';
   for(var n = 1; n <= 12; n++){
     var a = n * Math.PI / 6;
@@ -198,6 +225,10 @@ function render(ctx){
   function paintClock(el, tz, now){
     /* "(LA, SD)" stays together: if the name needs two lines, the break comes before the bracket */
     el.querySelector('.clock-place').innerHTML = esc(zoneName(tz)).replace(/\s?[(（].*$/, function(x){ return (x.charAt(0) === ' ' ? ' ' : '<wbr>') + '<span>' + x.trim() + '</span>'; });
+    /* white dial from sunrise to sunset, black dial from sunset to sunrise */
+    var day = isDaytime(now, tz), face = el.querySelector('svg');
+    face.setAttribute('data-sky', day ? 'day' : 'night');
+    face.setAttribute('aria-label', t(day ? 'clock_day' : 'clock_night'));
     var ang = handAngles(wallAt(now, tz));
     ['h', 'm', 's'].forEach(function(k){ el.querySelector('[data-hand='+k+']').setAttribute('transform', 'rotate(' + ang[k].toFixed(2) + ' 100 100)'); });
     var f = digiFmt[tz] || (digiFmt[tz] = new Intl.DateTimeFormat(locale, {timeZone:tz, hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true}));
@@ -319,5 +350,5 @@ function render(ctx){
   draw();
 }
 
-window.TOOLS = {render: render, _test: {instantsFor: instantsFor, offsetMin: offsetMin, wallAt: wallAt, convert: convert, tidy: tidy, parseNum: parseNum, handAngles: handAngles, UNITS: UNITS}};
+window.TOOLS = {render: render, _test: {instantsFor: instantsFor, offsetMin: offsetMin, wallAt: wallAt, convert: convert, tidy: tidy, parseNum: parseNum, handAngles: handAngles, isDaytime: isDaytime, UNITS: UNITS}};
 })();

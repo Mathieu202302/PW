@@ -511,16 +511,18 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 .clock{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:6px;justify-items:center;min-width:0;padding:14px 8px;border-radius:6px;background:var(--paper-2);text-align:center}
 .clock-place{align-self:center;font:700 .95rem/1.3 var(--display);overflow-wrap:anywhere}
 .clock-place span{display:inline-block}
-.clock svg{display:block;width:100%;max-width:190px;height:auto}
-.clock .face{fill:var(--paper);stroke:var(--ink);stroke-width:3}
-.clock .tick{stroke:var(--graphite);stroke-width:1.5}
-.clock .tick.major{stroke:var(--ink);stroke-width:3.5}
-.clock text{fill:var(--ink);font:600 17px var(--display);text-anchor:middle;dominant-baseline:central}
-.clock .hand{fill:none;stroke:var(--ink);stroke-linecap:round}
+/* White dial by day, black dial by night. These colours are written out on purpose: they must not follow the light or dark theme. */
+.clock svg{display:block;width:100%;max-width:190px;height:auto;--dial:#fff;--mark:#121618;--minor:#566164;--sweep:#0b6a68;--rim:#121618}
+.clock svg[data-sky="night"]{--dial:#000;--mark:#f2f5f5;--minor:#9aa8ab;--sweep:#4fc3be;--rim:#7c888c}
+.clock .face{fill:var(--dial);stroke:var(--rim);stroke-width:3}
+.clock .tick{stroke:var(--minor);stroke-width:1.5}
+.clock .tick.major{stroke:var(--mark);stroke-width:3.5}
+.clock text{fill:var(--mark);font:600 17px var(--display);text-anchor:middle;dominant-baseline:central}
+.clock .hand{fill:none;stroke:var(--mark);stroke-linecap:round}
 .clock .hand.hour{stroke-width:7}
 .clock .hand.minute{stroke-width:4.5}
-.clock .hand.second{stroke:var(--teal);stroke-width:2}
-.clock .pin{fill:var(--teal)}
+.clock .hand.second{stroke:var(--sweep);stroke-width:2}
+.clock .pin{fill:var(--sweep)}
 .clock-digi{font-family:var(--display);font-stretch:100%;font-weight:700;font-size:clamp(1.15rem,5vw,1.65rem);line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock-digi small{margin:0 .15em;font-size:.65em}
 .clock-date{font:500 .85rem/1.4 var(--display);color:var(--graphite)}
