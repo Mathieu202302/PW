@@ -4,7 +4,7 @@ window.I18N = {
 en: {
   tools: 'Tools', tools_h: 'Tools',
   latex_h: 'LaTeX to PNG', latex_card: 'Turn a formula into a picture', latex_p: 'Type a math formula and save it as a picture.',
-  tex_input: 'LaTeX formula', tex_examples: 'Examples', tex_ex_quad: 'Quadratic formula', tex_ex_int: 'Integral', tex_ex_matrix: 'Matrix', tex_ex_lines: 'Several lines',
+  tex_input: 'LaTeX formula', tex_preview: 'Formula image preview', tex_examples: 'Examples', tex_ex_quad: 'Quadratic formula', tex_ex_int: 'Integral', tex_ex_matrix: 'Matrix', tex_ex_lines: 'Several lines',
   tex_size: 'Image size', tex_size_s: 'Small', tex_size_m: 'Medium', tex_size_l: 'Large', tex_size_xl: 'Extra large',
   tex_hint: 'Just type your equations. Press Enter to start a new line.', tex_align: 'Alignment', tex_left: 'Left', tex_center: 'Middle', tex_right: 'Right', tex_line: function(n){ return 'Line ' + n + ': '; },
   tex_gap: 'Line spacing', tex_num: 'Equation numbers', tex_num_off: 'Off', tex_start: 'Start at', tex_num_hint: 'To skip a line, add \\notag to it. For your own label, add \\tag{A}.',
@@ -95,7 +95,7 @@ en: {
 zh: {
   tools: '小工具', tools_h: '小工具',
   latex_h: 'LaTeX 轉 PNG', latex_card: '把數學公式轉成圖片', latex_p: '輸入數學公式，存成圖片。',
-  tex_input: 'LaTeX 公式', tex_examples: '範例', tex_ex_quad: '公式解', tex_ex_int: '積分', tex_ex_matrix: '矩陣', tex_ex_lines: '多行算式',
+  tex_input: 'LaTeX 公式', tex_preview: '公式圖片預覽', tex_examples: '範例', tex_ex_quad: '公式解', tex_ex_int: '積分', tex_ex_matrix: '矩陣', tex_ex_lines: '多行算式',
   tex_size: '圖片大小', tex_size_s: '小', tex_size_m: '中', tex_size_l: '大', tex_size_xl: '特大',
   tex_hint: '直接輸入算式即可，按 Enter 換行。', tex_align: '對齊方式', tex_left: '靠左', tex_center: '置中', tex_right: '靠右', tex_line: function(n){ return '第 ' + n + ' 行：'; },
   tex_gap: '行距', tex_num: '算式編號', tex_num_off: '不編號', tex_start: '起始編號', tex_num_hint: '某一行不想編號，就在該行加上 \\notag；想自訂標號，則加上 \\tag{A}。',

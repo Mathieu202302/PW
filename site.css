@@ -612,6 +612,9 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 .tex-preview img{display:block;height:auto;margin:auto}
 .tex-preview p{margin:auto;text-align:center;font:500 .95rem/1.5 var(--display);color:var(--graphite);overflow-wrap:anywhere}
 .tex-preview p.bad{color:var(--err)}
+/* title above the preview box, styled like the "LaTeX formula" title */
+.tex-label{margin-top:16px;font:500 .85rem var(--display);color:var(--graphite)}
+.tex-view .tex-preview{margin-top:6px}
 .tex-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .tex-acts .btn{flex:1 1 150px}
 .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
@@ -637,6 +640,7 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   /* the preview takes whatever height is left over; a long picture scrolls inside it instead of stretching the page */
   .tex-view{position:relative;flex:1;min-height:200px;margin-bottom:8px}
   .tex-view .tex-preview{position:absolute;inset:0;max-height:none;margin:0}
+  .tex-out .tex-label{margin:0 0 6px}
   .tex-out .tex-foot{margin-top:8px;font-size:.82rem}
   .tex-out #texDone:empty{display:none}
   .tex-in textarea{min-height:104px;height:104px}

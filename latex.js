@@ -26,7 +26,7 @@ var MAX_SIDE = 8192, MAX_AREA = 16000000;   /* iPhone browsers cannot make a lar
 
 function saved(){ try{ return sessionStorage.getItem('texSource'); }catch(e){ return null; } }
 var first = saved();
-var state = {src: first === null ? EXAMPLES[0].src : first, size:'128', align:'center', color:'#000000', bg:'transparent',
+var state = {src: first === null ? EXAMPLES[0].src : first, size:'64', align:'center', color:'#000000', bg:'transparent',
   gap:3, num:'off', start:'1'};   /* gap: extra space between lines, in tenths of the text size */
 
 var loading = null;
@@ -259,7 +259,8 @@ function html(ctx){
       '<label class="tf"><span>'+esc(t('tex_bg'))+'</span><select id="texBg">' + opt('transparent', t('tex_bg_none'), state.bg) + opt('#ffffff', t('tex_bg_white'), state.bg) + opt('#000000', t('tex_bg_black'), state.bg) + '</select></label>' +
     '</div>' +
     '</div><div class="tex-out">' +
-    '<div class="tex-view"><div class="tex-preview" id="texPreview"><img id="texImg" alt="" hidden><p id="texMsg" role="status"></p></div></div>' +
+    '<p class="tex-label" id="texPrevL">'+esc(t('tex_preview'))+'</p>' +
+    '<div class="tex-view"><div class="tex-preview" id="texPreview" role="group" aria-labelledby="texPrevL"><img id="texImg" alt="" hidden><p id="texMsg" role="status"></p></div></div>' +
     '<p class="result-sub" id="texInfo"></p>' +
     '<div class="tex-acts"><a class="btn solid" id="texDown" download="equation.png">'+esc(t('tex_download'))+'</a>' +
       '<button type="button" class="btn line" id="texCopy" hidden>'+esc(t('tex_copy'))+'</button>' +
