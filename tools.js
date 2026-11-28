@@ -114,7 +114,7 @@ function dial(id){
     s += '<text x="'+(100 + 68 * Math.sin(a)).toFixed(1)+'" y="'+(100 - 68 * Math.cos(a)).toFixed(1)+'">'+n+'</text>';
   }
   /* the 馬修 signature, placed under 12 like a maker's name; drawn before the hands so they pass over it */
-  s += '<image class="maker" href="logo-small.png" x="68" y="47" width="64" height="33.2"/>';
+  s += '<image class="maker" href="logo-small.png" x="84" y="55.3" width="32" height="16.6"/>';
   return s + '<path class="hand hour" data-hand="h" d="M100 108V55"/><path class="hand minute" data-hand="m" d="M100 111V30"/>' +
     '<path class="hand second" data-hand="s" d="M100 118V24"/><circle class="pin" cx="100" cy="100" r="5"/></svg>';
 }
