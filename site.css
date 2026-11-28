@@ -568,9 +568,7 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .time-now .clock-digi{grid-row:4}
   .time-now .clock-date{grid-row:5}
   .time-now .clock svg{max-width:215px}
-  /* with a full-width tool open, less space around the page heading, so the tool fits higher up the screen */
-  .shell.tool-wide .page-head{padding:22px 0 16px}
-  .shell.tool-wide #toolViews{margin-top:14px}
+  /* slimmer card padding on wide screens; the heading and tool buttons keep the same spacing on every tool */
   .shell.tool-wide .tool{padding:20px 28px 24px}
   .time-conv .tool-p{margin:0 0 12px}
   .time-conv .result{margin-top:14px;padding:14px 18px}
