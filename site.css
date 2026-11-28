@@ -496,9 +496,9 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 @media (prefers-reduced-motion:reduce){.az-tab,.az-list{transition:none!important}}
 
 /* ---------- tools ---------- */
-.tools{max-width:640px;padding-bottom:72px}
+.tools{padding-bottom:72px}
 #toolViews{margin-top:24px}
-.tool{min-width:0;padding:28px;border:1px solid var(--rule);border-radius:8px}
+.tool{min-width:0;max-width:640px;padding:28px;border:1px solid var(--rule);border-radius:8px}
 .tool h2{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:1.4rem;line-height:1.2;letter-spacing:-.01em}
 .tool-p{margin:6px 0 20px;color:var(--graphite);font-size:1rem}
 .tf{display:flex;flex-direction:column;gap:6px;min-width:0;font:500 .85rem var(--display);color:var(--graphite)}
@@ -551,6 +551,43 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .tool-row .swap,.conv .swap{transform:rotate(90deg)}
   .conv{grid-template-columns:minmax(0,1fr)}
   .conv .swap{justify-self:center}
+}
+/* time converter on wider screens: full page width, clocks on the left, inputs and result on the right */
+@media (min-width:800px){
+  #tool-time{max-width:none}
+  .time-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin-top:16px}
+  .time-now{display:flex;flex-direction:column;min-width:0}
+  .time-conv{min-width:0}
+  .time-now .clocks-h{margin-top:0}
+  /* the clock panels grow to the height of the right column, so both sides end level */
+  /* spare height is shared equally above and below, so name, dial, time and date stay together in the middle */
+  .time-now .clocks{flex:1;grid-template-rows:1fr auto auto auto auto 1fr;margin-bottom:0}
+  .time-now .clock{grid-row:span 6}
+  .time-now .clock-place{grid-row:2}
+  .time-now .clock svg{grid-row:3}
+  .time-now .clock-digi{grid-row:4}
+  .time-now .clock-date{grid-row:5}
+  .time-now .clock svg{max-width:215px}
+  /* with the time converter open, the page heading takes one line, so the tool fits higher up the screen */
+  .shell.time-open .page-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:22px 0 16px}
+  .shell.time-open .page-head h1{font-size:2rem}
+  .shell.time-open .page-head p{margin:0;font-size:1rem}
+  .shell.time-open #toolViews{margin-top:14px}
+  .shell.time-open #tool-time{padding:20px 28px 24px}
+  .time-conv .tool-p{margin:0 0 12px}
+  .time-conv .result{margin-top:14px;padding:14px 18px}
+}
+/* the right column is too narrow here for two menus side by side: From above To, with Swap beside them */
+@media (min-width:800px) and (max-width:1139px){
+  .time-conv .tool-row{grid-template-columns:minmax(0,1fr) auto}
+  .time-conv .tool-row>label{grid-column:1}
+  .time-conv .tool-row>label:last-child{grid-row:2}
+  .time-conv .tool-row .swap{grid-column:2;grid-row:1 / span 2;align-self:center;transform:rotate(90deg)}
+}
+@media (min-width:1100px){
+  .time-grid{column-gap:36px}
+  .time-conv .tool-when{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+  .time-conv .tool-when .btn{grid-column:auto;min-height:46px;padding-top:0;padding-bottom:0}
 }
 .tool textarea{display:block;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid var(--graphite);border-radius:4px;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--mono)}
 .tex-hint{margin-top:6px;font:500 .85rem var(--display);color:var(--graphite)}

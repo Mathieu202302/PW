@@ -193,8 +193,11 @@ function render(ctx){
     }).join('') + '</div>' +
     '<div class="tools" id="toolViews">' +
     '<section class="tool" id="tool-time" aria-labelledby="timeH"><h2 id="timeH">'+esc(t('time_h'))+'</h2>' +
+      /* on wide screens these two blocks sit side by side: clocks on the left, converter on the right */
+      '<div class="time-grid"><div class="time-now">' +
       '<p class="result-zone clocks-h" id="clocksH">'+esc(t('clock_h'))+'</p>' +
       '<div class="clocks" role="group" aria-labelledby="clocksH">' + clockBox('A') + clockBox('B') + '</div>' +
+      '</div><div class="time-conv">' +
       '<p class="tool-p">'+esc(t('time_p'))+'</p>' +
       '<div class="tool-row">' +
         '<label class="tf"><span>'+esc(t('time_from'))+'</span><select id="tzFrom">'+opts(zoneOpts, state.from)+'</select></label>' +
@@ -207,6 +210,7 @@ function render(ctx){
         '<button type="button" class="btn line" id="tzNow">'+esc(t('time_now'))+'</button>' +
       '</div>' +
       '<div class="result" aria-live="polite"><p class="result-zone" id="tzOutZone"></p><p class="result-big" id="tzOut"></p><p class="result-sub" id="tzOutDate"></p><p class="result-sub" id="tzDiff"></p><p class="result-note" id="tzNote" hidden></p></div>' +
+      '</div></div>' +
     '</section>' +
     '<section class="tool" id="tool-units" aria-labelledby="unitH"><h2 id="unitH">'+esc(t('unit_h'))+'</h2><p class="tool-p">'+esc(t('unit_p'))+'</p>' +
       '<div class="chips" role="group" aria-label="'+esc(t('unit_type'))+'">' + UNITS.map(function(g){
@@ -344,6 +348,7 @@ function render(ctx){
       return '<a class="chip" href="#'+x.id+'" aria-current="'+(x.id === h)+'">'+esc(t(x.name))+'</a>';
     }).join('');
     var overview = h === 'all';
+    $('.shell', ctx.main).classList.toggle('time-open', h === 'time');
     $('#toolCards').hidden = !overview; $('#toolViews').hidden = overview;
     TOOL_LIST.forEach(function(x){ $('#tool-' + x.id).hidden = x.id !== h; });
     $('#toolCount').hidden = !overview;
