@@ -104,18 +104,22 @@ function handAngles(wall){
   var d = new Date(wall), h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds();
   return {h: (h % 12) * 30 + m / 2 + s / 120, m: m * 6 + s / 10, s: s * 6};
 }
-function dial(){
+function dial(id){
   var s = '<svg viewBox="0 0 200 200" role="img" focusable="false" data-sky="day"><circle class="face" cx="100" cy="100" r="97"/>';
+  /* repaints the signature in white for the black dial. An SVG filter is used because iPhone browsers ignore CSS filters inside drawings. */
+  s += '<filter id="ink'+id+'" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.96  0 0 0 0 0.96  0 0 0 1 0"/></filter>';
   for(var i = 0; i < 60; i++) s += '<path class="tick'+(i % 5 ? '' : ' major')+'" d="M100 9v'+(i % 5 ? 4 : 9)+'" transform="rotate('+(i * 6)+' 100 100)"/>';
   for(var n = 1; n <= 12; n++){
     var a = n * Math.PI / 6;
     s += '<text x="'+(100 + 68 * Math.sin(a)).toFixed(1)+'" y="'+(100 - 68 * Math.cos(a)).toFixed(1)+'">'+n+'</text>';
   }
+  /* the 馬修 signature, placed under 12 like a maker's name; drawn before the hands so they pass over it */
+  s += '<image class="maker" href="logo-small.png" x="68" y="47" width="64" height="33.2"/>';
   return s + '<path class="hand hour" data-hand="h" d="M100 108V55"/><path class="hand minute" data-hand="m" d="M100 111V30"/>' +
     '<path class="hand second" data-hand="s" d="M100 118V24"/><circle class="pin" cx="100" cy="100" r="5"/></svg>';
 }
 function clockBox(id){
-  return '<div class="clock" id="clock'+id+'"><p class="clock-place"></p>' + dial() + '<p class="clock-digi"></p><p class="clock-date"></p></div>';
+  return '<div class="clock" id="clock'+id+'"><p class="clock-place"></p>' + dial(id) + '<p class="clock-digi"></p><p class="clock-date"></p></div>';
 }
 
 /* ================= Cover pictures =================
@@ -228,6 +232,8 @@ function render(ctx){
     /* white dial from sunrise to sunset, black dial from sunset to sunrise */
     var day = isDaytime(now, tz), face = el.querySelector('svg');
     face.setAttribute('data-sky', day ? 'day' : 'night');
+    var maker = face.querySelector('.maker');
+    if(day) maker.removeAttribute('filter'); else maker.setAttribute('filter', 'url(#ink' + el.id.slice(5) + ')');
     face.setAttribute('aria-label', t(day ? 'clock_day' : 'clock_night'));
     var ang = handAngles(wallAt(now, tz));
     ['h', 'm', 's'].forEach(function(k){ el.querySelector('[data-hand='+k+']').setAttribute('transform', 'rotate(' + ang[k].toFixed(2) + ' 100 100)'); });
