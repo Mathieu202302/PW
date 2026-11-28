@@ -559,8 +559,8 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .time-now{display:flex;flex-direction:column;min-width:0}
   .time-conv{min-width:0}
   .time-now .clocks-h{margin-top:0}
-  /* the clock panels grow to the height of the right column, so both sides end level */
-  /* spare height is shared equally above and below, so name, dial, time and date stay together in the middle */
+  /* the clock panels grow to the height of the right column, so both sides end level;
+     spare height is shared equally above and below, so name, dial, time and date stay together in the middle */
   .time-now .clocks{flex:1;grid-template-rows:1fr auto auto auto auto 1fr;margin-bottom:0}
   .time-now .clock{grid-row:span 6}
   .time-now .clock-place{grid-row:2}
@@ -568,12 +568,12 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .time-now .clock-digi{grid-row:4}
   .time-now .clock-date{grid-row:5}
   .time-now .clock svg{max-width:215px}
-  /* with the time converter open, the page heading takes one line, so the tool fits higher up the screen */
-  .shell.time-open .page-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:22px 0 16px}
-  .shell.time-open .page-head h1{font-size:2rem}
-  .shell.time-open .page-head p{margin:0;font-size:1rem}
-  .shell.time-open #toolViews{margin-top:14px}
-  .shell.time-open #tool-time{padding:20px 28px 24px}
+  /* with a full-width tool open, the page heading takes one line, so the tool fits higher up the screen */
+  .shell.tool-wide .page-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:22px 0 16px}
+  .shell.tool-wide .page-head h1{font-size:2rem}
+  .shell.tool-wide .page-head p{margin:0;font-size:1rem}
+  .shell.tool-wide #toolViews{margin-top:14px}
+  .shell.tool-wide .tool{padding:20px 28px 24px}
   .time-conv .tool-p{margin:0 0 12px}
   .time-conv .result{margin-top:14px;padding:14px 18px}
 }
@@ -622,8 +622,39 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 .tex-foot{margin-top:14px;font-size:.9rem;line-height:1.5;color:var(--graphite)}
 
 @media (max-width:360px){.tool-when{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:360px){.tex-opts .tf{grid-column:1/-1}}
 @media (max-width:360px){.tex-nums{flex-direction:column;align-items:stretch}.tex-nums>label{flex:none}}
 @media (max-width:480px){.tex-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.tex-opts .tf:first-child{grid-column:1/-1}}
 
 /* six menu items: keep the header on one line on narrow desktop windows */
 @media (min-width:901px) and (max-width:1060px){.top-in{gap:12px}.nav{gap:8px}.nav-list{gap:0}.nav-link{padding-left:7px;padding-right:3px;font-size:.88rem}.nav-item:not(.has-sub) .nav-link{padding-right:7px}.caret{width:20px}.caret::before{left:6px}}
+
+/* LaTeX tool on wider screens: preview and buttons on the left, inputs on the right.
+   Kept at the end of the file so these rules come after the stacked (phone) ones. */
+@media (min-width:800px){
+  #tool-latex{max-width:none}
+  #tool-latex .tool-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:12px}
+  #tool-latex .tool-head .tool-p{margin:0}
+  .tex-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}
+  .tex-out{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0}
+  .tex-in{grid-column:2;grid-row:1;min-width:0}
+  /* the preview takes whatever height is left over; a long picture scrolls inside it instead of stretching the page */
+  .tex-view{position:relative;flex:1;min-height:200px;margin-bottom:8px}
+  .tex-view .tex-preview{position:absolute;inset:0;max-height:none;margin:0}
+  .tex-out .tex-foot{margin-top:8px;font-size:.82rem}
+  .tex-out #texDone:empty{display:none}
+  .tex-in textarea{min-height:104px;height:104px}
+  .tool .tex-in .tex-align,.tool .tex-in .tex-gap,.tex-in .tex-nums{margin-top:10px}
+  /* the colour box needs little width, which leaves room for the two menus */
+  .tex-in .tex-opts{grid-template-columns:minmax(0,1fr) 72px minmax(0,1.12fr);gap:8px;margin-top:10px}
+  .tool .tex-in .tex-opts select{padding:0 4px}
+}
+@media (min-width:1240px){
+  .tex-grid{column-gap:36px}
+  /* room for Alignment and Line spacing on one row */
+  .tex-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-content:start}
+  .tex-in>*{grid-column:1/-1}
+  .tex-in>.tex-align{grid-column:1}
+  .tex-in>.tex-gap{grid-column:2}
+  .tool .tex-in .tex-gap input{height:44px}
+}

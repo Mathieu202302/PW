@@ -348,7 +348,7 @@ function render(ctx){
       return '<a class="chip" href="#'+x.id+'" aria-current="'+(x.id === h)+'">'+esc(t(x.name))+'</a>';
     }).join('');
     var overview = h === 'all';
-    $('.shell', ctx.main).classList.toggle('time-open', h === 'time');
+    $('.shell', ctx.main).classList.toggle('tool-wide', h === 'time' || h === 'latex');   /* these two use the full width on wide screens */
     $('#toolCards').hidden = !overview; $('#toolViews').hidden = overview;
     TOOL_LIST.forEach(function(x){ $('#tool-' + x.id).hidden = x.id !== h; });
     $('#toolCount').hidden = !overview;
