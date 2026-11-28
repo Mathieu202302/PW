@@ -737,6 +737,66 @@ function playYouTube(box){
   f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
   box.innerHTML = ''; box.appendChild(f); f.focus();
 }
+/* ================= Collection cover pictures =================
+   Cartoon covers drawn here as SVG (3:2), in the same style as the tool covers. They are original drawings of
+   generic toy bricks and a made-up sports car (no brand logos or figures). The lower part stays quiet for the card's caption. */
+function artURI(bg1, bg2, body){
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg1+'"/><stop offset="1" stop-color="'+bg2+'"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/>' + body + '</svg>');
+}
+/* one toy brick: x, y = top left corner of its front face; n = studs wide; c = [front, top, side] colours */
+function toyBrick(x, y, n, c){
+  var U = 56, H = 52, w = n * U, s = '<g stroke="#0A1424" stroke-width="2.5" stroke-linejoin="round">' +
+    '<path d="M'+x+' '+y+'l24-18h'+w+'l-24 18z" fill="'+c[1]+'"/><path d="M'+(x + w)+' '+y+'l24-18v'+H+'l-24 18z" fill="'+c[2]+'"/>' +
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+H+'" fill="'+c[0]+'"/>';
+  for(var i = 0; i < n; i++){
+    var cx = x + i * U + 40, cy = y - 9;
+    s += '<path d="M'+(cx - 17)+' '+(cy - 10)+'v10a17 6 0 0 0 34 0v-10z" fill="'+c[0]+'"/><ellipse cx="'+cx+'" cy="'+(cy - 10)+'" rx="17" ry="6" fill="'+c[1]+'"/>';
+  }
+  return s + '</g><path d="M'+(x + 9)+' '+(y + 10)+'h'+(w - 18)+'" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>';
+}
+/* draws the picture slightly smaller and higher, leaving room for the card's title on small screens */
+function lifted(body){ return '<g transform="translate(300 14) scale(.93) translate(-300 -30)">' + body + '</g>'; }
+function bricksCover(){
+  var red = ['#D9382E', '#EE6A5F', '#9E231C'], yellow = ['#F0B429', '#F8D274', '#B9830F'], green = ['#2E9E5B', '#5CC487', '#1D6E3D'],
+      white = ['#E9EDEC', '#FBFCFC', '#B5BFC1'], sky = ['#3FA7E0', '#7CC8F0', '#24759F'];
+  return artURI('#1D4E8F', '#08162E', lifted(
+    '<ellipse cx="308" cy="282" rx="236" ry="13" fill="#000" opacity=".3"/>' +
+    /* bottom row first, so each row covers the studs underneath it */
+    toyBrick(92, 226, 4, red) + toyBrick(316, 226, 3, green) +
+    toyBrick(148, 174, 2, white) + toyBrick(260, 174, 3, yellow) +
+    toyBrick(204, 122, 2, sky) +
+    /* one more brick on its way */
+    '<g transform="rotate(14 412 78)">' + toyBrick(356, 61, 2, red) + '</g>' +
+    '<path d="M318 40q14-14 34-17M312 68q8-10 20-14M494 124q-3 16-14 27" fill="none" stroke="#F0B429" stroke-width="5" stroke-linecap="round"/>'));
+}
+function carWheel(cx, cy){
+  var s = '<circle cx="'+cx+'" cy="'+cy+'" r="42" fill="#101416"/><circle cx="'+cx+'" cy="'+cy+'" r="27" fill="#D5DCDD"/><circle cx="'+cx+'" cy="'+cy+'" r="21" fill="#2A3236"/>';
+  for(var i = 0; i < 5; i++) s += '<path d="M'+cx+' '+cy+'v-23" stroke="#D5DCDD" stroke-width="7" stroke-linecap="round" transform="rotate('+(i * 72 + 18)+' '+cx+' '+cy+')"/>';
+  return s + '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#F0B429" stroke="#101416" stroke-width="2"/>';
+}
+function modelCarCover(){
+  return artURI('#8C2431', '#1B070B',
+    /* a spotlight and a glass display case */
+    '<path d="M252 0h96l176 230H76z" fill="#fff" opacity=".07"/>' + lifted(
+    '<rect x="62" y="46" width="476" height="214" rx="6" fill="#fff" fill-opacity=".03" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/>' +
+    '<path d="M88 112l44-44M88 146l78-78M486 232l30-30" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>' +
+    /* the stand with its scale plate */
+    '<path d="M62 246h476l16 16H46z" fill="#3A4246"/><rect x="46" y="262" width="508" height="30" rx="4" fill="#15191B"/>' +
+    '<rect x="266" y="266" width="68" height="22" rx="3" fill="#F4EFE2"/><text x="300" y="282.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#121618">1/18</text>' +
+    '<ellipse cx="300" cy="251" rx="200" ry="6" fill="#000" opacity=".45"/>' +
+    /* the car, facing right; the rear lip is drawn first so the body covers its base */
+    '<path d="M110 178l-10-32q-1-4 4-4h18l34 16-6 16z" fill="#2A0A0E"/>' +
+    '<path d="M108 204v-34q2-12 17-15l62-9q44-48 110-50q56-1 100 47l62 13q39 9 41 34v14q-2 11-15 11h-29a50 50 0 0 0-100 0H250a50 50 0 0 0-100 0h-31q-11-1-11-11z" fill="#F0B429" stroke="#2A0A0E" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M204 146q36-36 90-37v37zM308 109q40 2 74 37h-74z" fill="#BFE3EC" stroke="#2A0A0E" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<path d="M222 138l24-22M322 134l16-15" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M120 170q150-14 372 14" fill="none" stroke="#FBE3A1" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M300 151v62M318 166h20" fill="none" stroke="#2A0A0E" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M264 182h28l-8 26h-26z" fill="#2A0A0E"/>' +
+    '<path d="M466 172q20 4 27 17l-31-4z" fill="#FFF6D6" stroke="#2A0A0E" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="109" y="169" width="13" height="20" rx="3" fill="#E5483C" stroke="#2A0A0E" stroke-width="2.5"/>' +
+    carWheel(200, 210) + carWheel(406, 210)));
+}
+var COLL_ART = {'lego': bricksCover, 'model-car': modelCarCover};
 function renderCollections(){
   main.innerHTML = '<div class="shell">' + pageHead(t('coll_h')) +
     '<nav class="chips" id="chips" aria-label="'+esc(t('colls_aria'))+'"></nav><p class="count" id="count" aria-live="polite"></p><div class="albums two" id="collcards"></div><div id="colls"></div><div style="height:48px"></div></div>';
@@ -755,7 +815,9 @@ function renderCollections(){
       $('#count').textContent = t('coll_cards_count', S.collections.length);
       cards.innerHTML = S.collections.map(function(c){
         var cv = c.items.filter(function(it){ return it.id === c.cover; })[0] || c.items[0];
-        return '<a class="album" href="#'+c.id+'">' + (cv ? '<img src="'+srcOf(cv, 1200)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
+        /* the drawn cover; a collection without one shows its cover photo */
+        var pic = COLL_ART[c.id] ? '<img src="'+COLL_ART[c.id]()+'" alt="">' : cv ? '<img src="'+srcOf(cv, 1200)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+        return '<a class="album" href="#'+c.id+'">' + pic +
           '<span class="album-cap"><b>'+esc(L(c.name))+'</b><span>'+esc(t('item_count', c.items.length))+'</span></span></a>';
       }).join('');
       return;
