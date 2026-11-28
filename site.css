@@ -660,7 +660,7 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 }
 
 /* Collections and Tools: the tabs sit close under the title, with a line below them */
-body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:24px 0 14px}
+body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:40px 0 14px}
 body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
 /* an open collection needs no second line right below the tabs */
 body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;margin-top:0}
