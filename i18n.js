@@ -2,7 +2,7 @@
    Page content (photos, collections, education) is in data.js. */
 window.I18N = {
 en: {
-  tools: 'Tools', tools_h: 'Tools', tools_p: 'Handy tools for everyday use. Free to use.',
+  tools: 'Tools', tools_h: 'Tools',
   latex_h: 'LaTeX to PNG', latex_card: 'Turn a formula into a picture', latex_p: 'Type a math formula and save it as a picture.',
   tex_input: 'LaTeX formula', tex_examples: 'Examples', tex_ex_quad: 'Quadratic formula', tex_ex_int: 'Integral', tex_ex_matrix: 'Matrix', tex_ex_lines: 'Several lines',
   tex_size: 'Image size', tex_size_s: 'Small', tex_size_m: 'Medium', tex_size_l: 'Large', tex_size_xl: 'Extra large',
@@ -93,7 +93,7 @@ en: {
   title_life: 'My life | Matthew\'s', title_career: 'Career | Matthew\'s', title_about: 'About me | Matthew\'s', title_contact: 'Send me a message | Matthew\'s'
 },
 zh: {
-  tools: '小工具', tools_h: '小工具', tools_p: '日常好用的小工具，歡迎使用。',
+  tools: '小工具', tools_h: '小工具',
   latex_h: 'LaTeX 轉 PNG', latex_card: '把數學公式轉成圖片', latex_p: '輸入數學公式，存成圖片。',
   tex_input: 'LaTeX 公式', tex_examples: '範例', tex_ex_quad: '公式解', tex_ex_int: '積分', tex_ex_matrix: '矩陣', tex_ex_lines: '多行算式',
   tex_size: '圖片大小', tex_size_s: '小', tex_size_m: '中', tex_size_l: '大', tex_size_xl: '特大',

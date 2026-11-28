@@ -186,7 +186,7 @@ function render(ctx){
   function opts(list, sel){ return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0] === sel ? ' selected' : '')+'>'+esc(o[1])+'</option>'; }).join(''); }
   var zoneOpts = ZONES.map(function(z){ return [z.id, t(z.key)]; });
 
-  ctx.main.innerHTML = '<div class="shell">' + ctx.pageHead(t('tools_h'), t('tools_p')) +
+  ctx.main.innerHTML = '<div class="shell">' + ctx.pageHead(t('tools_h')) +
     '<nav class="chips" id="toolChips" aria-label="'+esc(t('tools_aria'))+'"></nav><p class="count" id="toolCount" aria-live="polite"></p>' +
     '<div class="albums" id="toolCards">' + TOOL_LIST.map(function(x){
       return '<a class="album" href="#'+x.id+'"><img src="'+x.cover()+'" alt=""><span class="album-cap"><b>'+esc(t(x.name))+'</b><span>'+esc(t(x.note))+'</span></span></a>';
