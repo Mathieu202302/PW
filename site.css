@@ -225,7 +225,7 @@ h1:focus{outline:none}
 .coll-sec+.coll-sec{border-top:1px solid var(--rule);padding-top:40px;margin-top:16px}
 .coll-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
 .coll-head h2{font:800 clamp(2rem,4.2vw,2.7rem)/1.1 var(--display);font-stretch:112%;letter-spacing:-.02em}
-.coll-head+.yt{border-top:0;padding-top:0}
+.coll-head+.coll-count+.yt,.page-banner+.coll-count+.yt{border-top:0;padding-top:0}
 .coll-head p{color:var(--graphite);font-size:1.05rem;max-width:none}
 
 /* ---------- lightbox ---------- */
@@ -667,7 +667,7 @@ body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;m
 
 /* collection banners: one per row, the whole 2:1 photo, with the icon and title on the left */
 .albums.two.banners{grid-template-columns:minmax(0,1fr)}
-.album.banner{aspect-ratio:2/1;container-type:inline-size;background:#0b0f16}
+.album.banner,.page-banner{aspect-ratio:2/1;container-type:inline-size;background:#0b0f16}
 .banner-cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 0 4.2cqw 4.6cqw;
   background:radial-gradient(ellipse 66% 92% at 0 100%,rgba(4,7,14,.9) 0,rgba(4,7,14,.72) 42%,rgba(4,7,14,0) 100%);
   font-family:var(--display);text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none}
@@ -697,4 +697,14 @@ html[lang="zh-Hant-TW"] .banner-word{font-size:max(10px,2.7cqw);letter-spacing:.
   .tool-menu .chip:hover{background:var(--paper-2)}
   .tool-menu .chip[aria-current="true"]{background:var(--ink);color:var(--paper)}
 }
+
+/* the banner at the top of a collection's own page, with a larger title and the item count underneath */
+.page-banner{position:relative;overflow:hidden;border-radius:4px;color:#fff;margin-top:16px}
+.page-banner img{display:block;width:100%;height:100%;object-fit:cover}
+/* "Model car" goes on two lines so the large letters stay clear of the car; keep-all stops Chinese names from splitting */
+.page-banner h2{width:min-content;word-break:keep-all;font:700 max(32px,7.2cqw)/1.02 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.page-banner .banner-word,html[lang="zh-Hant-TW"] .page-banner .banner-word{font-size:max(11px,2.4cqw)}
+.coll-count{margin:14px 0 18px}
+/* wide screens: a slimmer banner, so the photos start higher up (trims a little off the top and bottom) */
+@media (min-width:800px){.page-banner{aspect-ratio:5/2}.page-banner img{object-position:50% 55%}}
 

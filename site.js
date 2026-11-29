@@ -743,12 +743,22 @@ var BANNER_ICONS = {
   brick: ['0 0 100 64', '<path d="M4 30L66 6l30 12-62 24zM4 30v18l30 12 62-24V18M34 42v18"/><path class="stud" d="M59.8 8v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="65.8" cy="8" rx="6" ry="3"/><path class="stud" d="M44.2 14v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="50.2" cy="14" rx="6" ry="3"/><path class="stud" d="M74.8 14v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="80.8" cy="14" rx="6" ry="3"/><path class="stud" d="M28.8 20v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="34.8" cy="20" rx="6" ry="3"/><path class="stud" d="M59.2 20v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="65.2" cy="20" rx="6" ry="3"/><path class="stud" d="M13.2 26v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="19.2" cy="26" rx="6" ry="3"/><path class="stud" d="M43.8 26v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="49.8" cy="26" rx="6" ry="3"/><path class="stud" d="M28.2 32v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="34.2" cy="32" rx="6" ry="3"/>'],
   car: ['0 0 120 48', '<path d="M19 36H9q-5 0-5-5 1-8 13-10l22-3Q52 5 71 5q18 0 31 14 14 2 14 11v2q0 4-5 4h-9M41 36h38"/><path d="M47 18q10-9 23-9 12 0 20 10zM69 9v10"/><circle cx="30" cy="36" r="8.5"/><circle cx="90" cy="36" r="8.5"/><path d="M53 27h13"/>']
 };
-function bannerCard(c){
+function bannerImg(c){ return '<img src="'+esc(c.banner.img)+'" alt="" width="1774" height="887">'; }
+function bannerText(c, title){
   var b = c.banner, ic = BANNER_ICONS[b.icon];
-  return '<a class="album banner" href="#'+c.id+'" style="--accent:'+b.accent+'"><img src="'+esc(b.img)+'" alt="" width="1774" height="887">' +
-    '<span class="banner-cap"><svg class="banner-icon i-'+b.icon+'" viewBox="'+ic[0]+'" aria-hidden="true" focusable="false">'+ic[1]+'</svg>' +
-    '<b>'+esc(L(c.name))+'</b> <span class="banner-word">'+esc(t('coll_word'))+'</span><i aria-hidden="true"></i>' +
+  return '<svg class="banner-icon i-'+b.icon+'" viewBox="'+ic[0]+'" aria-hidden="true" focusable="false">'+ic[1]+'</svg>' +
+    title + ' <span class="banner-word">'+esc(t('coll_word'))+'</span><i aria-hidden="true"></i>';
+}
+/* on the All collections page: a link to the collection */
+function bannerCard(c){
+  return '<a class="album banner" href="#'+c.id+'" style="--accent:'+c.banner.accent+'">' + bannerImg(c) +
+    '<span class="banner-cap">' + bannerText(c, '<b>'+esc(L(c.name))+'</b>') +
     '<span class="banner-count">, '+esc(t('item_count', c.items.length))+'</span></span></a>';
+}
+/* at the top of a collection's own page: the same banner as its heading */
+function bannerHead(c){
+  return '<div class="page-banner" style="--accent:'+c.banner.accent+'">' + bannerImg(c) +
+    '<div class="banner-cap">' + bannerText(c, '<h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2>') + '</div></div>';
 }
 function renderCollections(){
   main.innerHTML = '<div class="shell">' + pageHead(t('coll_h')) +
@@ -763,6 +773,7 @@ function renderCollections(){
     var overview = h === 'all', cards = $('#collcards');
     if(prevH !== null && prevH !== h) window.scrollTo(0, 0);
     prevH = h; cards.hidden = !overview; $('#colls').hidden = overview;
+    $('#count').hidden = !overview;   /* a single collection shows its own count under its banner */
     if(overview){
       $('#colls').innerHTML = '';
       $('#count').textContent = t('coll_cards_count', S.collections.length);
@@ -776,8 +787,7 @@ function renderCollections(){
       return;
     }
     var shown = S.collections.filter(function(c){ return h === 'all' || c.id === h; });
-    var n = shown.reduce(function(sum, c){ return sum + c.items.length; }, 0);
-    $('#count').textContent = t('coll_count', shown.length, n);
+    $('#count').textContent = '';
     $('#colls').innerHTML = shown.map(function(c){
       lists[c.id] = c.items.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta)}; });
       function tileHTML(it, i, noMeta){
@@ -808,7 +818,8 @@ function renderCollections(){
         body = c.land ? '<div class="grid land">' + c.items.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>'
           : '<div class="jgrid lgrid" data-c="'+c.id+'">' + c.items.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>';
       }
-      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'"><div class="coll-head"><h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2><p>'+esc(L(c.blurb))+'</p></div>' + (c.youtube ? youtubeHTML(c.youtube) : '') + body + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
+      var head = c.banner ? bannerHead(c) : '<div class="coll-head"><h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2><p>'+esc(L(c.blurb))+'</p></div>';
+      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + '<p class="count coll-count">'+esc(t('items_total', c.items.length))+'</p>' + (c.youtube ? youtubeHTML(c.youtube) : '') + body + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
     }).join('');
     layoutAll();
   }
