@@ -2,7 +2,7 @@
    Page content (photos, collections, education) is in data.js. */
 window.I18N = {
 en: {
-  tools: 'Tools', tools_h: 'Tools',
+  tools: 'Mini tools', tools_h: 'Mini tools',
   latex_h: 'LaTeX to PNG', latex_card: 'Turn a formula into a picture', latex_p: 'Type a math formula and save it as a picture.',
   tex_input: 'LaTeX formula', tex_preview: 'Formula image preview', tex_examples: 'Examples', tex_ex_quad: 'Quadratic formula', tex_ex_int: 'Integral', tex_ex_matrix: 'Matrix', tex_ex_lines: 'Several lines',
   tex_size: 'Image size', tex_size_s: 'Small', tex_size_m: 'Medium', tex_size_l: 'Large', tex_size_xl: 'Extra large',
@@ -16,7 +16,7 @@ en: {
   tex_failed: 'The picture could not be made. Try a smaller image size.',
   tex_error: function(m){ return 'LaTeX error: ' + m; }, tex_shrunk: ' (reduced to fit the browser\'s limit)',
   tex_foot: 'For math formulas, not full LaTeX documents. Alignment and line spacing apply when there are two or more lines. Your formula stays in your browser; the renderer (MathJax) is downloaded from jsDelivr.',
-  all_tools: 'All tools', tool_menu: 'Tool list', tools_aria: 'Tools', tool_count: function(n){ return n + (n === 1 ? ' tool' : ' tools'); },
+  all_tools: 'All mini tools', tool_menu: 'Mini tool list', tools_aria: 'Mini tools', tool_count: function(n){ return n + (n === 1 ? ' mini tool' : ' mini tools'); },
   time_card: 'Daylight saving included', unit_card: 'Length, weight, temperature and more',
   swap: 'Swap', time_h: 'TW–US time converter', clock_h: 'Current time', clock_day: 'Daytime', clock_night: 'Nighttime', time_p: 'Pick a date and time. Daylight saving time is included.',
   time_from: 'From', time_to: 'To', time_date: 'Date', time_time: 'Time', time_now: 'Use current time',
@@ -89,7 +89,7 @@ en: {
   st_ok: 'Sent. Thank you, I will get back to you soon.', st_fail: 'Your message did not send. Please try again in a moment.',
   st_net: 'Your message did not send. Check your connection and try again.',
   meta_desc: 'Matthew Wang: photography, collections, career and about me.',
-  title_home: 'Matthew\'s', title_tools: 'Tools | Matthew\'s', title_photography: 'Photography | Matthew\'s', title_collections: 'Collections | Matthew\'s',
+  title_home: 'Matthew\'s', title_tools: 'Mini tools | Matthew\'s', title_photography: 'Photography | Matthew\'s', title_collections: 'Collections | Matthew\'s',
   title_life: 'My life | Matthew\'s', title_career: 'Career | Matthew\'s', title_about: 'About me | Matthew\'s', title_contact: 'Send me a message | Matthew\'s'
 },
 zh: {

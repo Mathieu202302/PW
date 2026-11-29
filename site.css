@@ -626,7 +626,9 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 @media (max-width:480px){.tex-opts{grid-template-columns:repeat(2,minmax(0,1fr))}.tex-opts .tf:first-child{grid-column:1/-1}}
 
 /* six menu items: keep the header on one line on narrow desktop windows */
-@media (min-width:901px) and (max-width:1060px){.top-in{gap:12px}.nav{gap:8px}.nav-list{gap:0}.nav-link{padding-left:7px;padding-right:3px;font-size:.88rem}.nav-item:not(.has-sub) .nav-link{padding-right:7px}.caret{width:20px}.caret::before{left:6px}}
+@media (min-width:901px) and (max-width:1099px){.top-in{gap:12px}.nav{gap:8px}.nav-list{gap:0}.nav-link{padding-left:7px;padding-right:3px;font-size:.88rem}.nav-item:not(.has-sub) .nav-link{padding-right:7px}.caret{width:20px}.caret::before{left:6px}}
+/* the narrowest desktop windows need a little less space, so the menu (with "Mini tools") stays on one line */
+@media (min-width:901px) and (max-width:960px){.top-in{padding-left:16px;padding-right:16px}.nav{gap:6px}.nav-link{padding-left:5px;padding-right:2px;font-size:.84rem}.nav-item:not(.has-sub) .nav-link{padding-right:5px}}
 
 /* LaTeX tool on wider screens: preview and buttons on the left, inputs on the right.
    Kept at the end of the file so these rules come after the stacked (phone) ones. */
