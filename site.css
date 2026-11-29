@@ -681,3 +681,20 @@ body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;m
 .banner-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html[lang="zh-Hant-TW"] .banner-word{font-size:max(10px,2.7cqw);letter-spacing:.7em}
 
+/* Tools on phones: "All tools" stays a tab and the tools sit in a drop-down list */
+.tool-menu{display:contents}
+.tool-menu-btn{display:none}
+@media (max-width:599px){
+  #toolChips{position:relative}
+  .tool-menu-btn{display:inline-flex;align-items:center;gap:10px;color:inherit}
+  .tool-menu-btn::before{content:"";width:6px;height:6px;margin:-3px 0 0 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+  .tool-menu-btn[aria-expanded="true"]::before{margin-top:3px;transform:rotate(-135deg)}
+  .tool-menu-btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .tool-menu{display:none;position:absolute;top:calc(100% - 8px);left:0;right:0;z-index:20;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:0 22px 40px -14px rgba(6,9,10,.55)}
+  .tool-menu-btn[aria-expanded="true"]+.tool-menu{display:flex}
+  .tool-menu .chip{display:block;padding:13px 12px;border:0;border-radius:6px;font-size:1rem}
+  .tool-menu .chip+.chip{margin-top:2px}
+  .tool-menu .chip:hover{background:var(--paper-2)}
+  .tool-menu .chip[aria-current="true"]{background:var(--ink);color:var(--paper)}
+}
+
