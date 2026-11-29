@@ -757,7 +757,7 @@ function bannerCard(c){
 }
 /* at the top of a collection's own page: the same banner as its heading */
 function bannerHead(c){
-  return '<div class="page-banner" style="--accent:'+c.banner.accent+'">' + bannerImg(c) +
+  return '<div class="page-banner" style="--accent:'+c.banner.accent+';--crop:'+(c.banner.crop || '50% 50%')+'">' + bannerImg(c) +
     '<div class="banner-cap">' + bannerText(c, '<h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2>') + '</div></div>';
 }
 function renderCollections(){
