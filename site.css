@@ -588,6 +588,9 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 .tool textarea{display:block;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid var(--graphite);border-radius:4px;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--mono)}
 .tex-hint{margin-top:6px;font:500 .85rem var(--display);color:var(--graphite)}
 .tex-ex{margin-top:10px}
+.tex-in .tex-lab{margin:0;font:inherit;color:inherit}
+/* on phones the label runs to two lines; side by side on wide screens it keeps the normal height, so the box lines up with the preview */
+@media (max-width:799px){.tex-in .tex-lab{line-height:1.45}}
 .tool .tex-align{margin-top:14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--graphite);border-radius:4px;overflow:hidden}
 .seg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 8px;border:0;border-left:1px solid var(--graphite);background:transparent;cursor:pointer;font:500 .95rem var(--display);color:var(--ink)}

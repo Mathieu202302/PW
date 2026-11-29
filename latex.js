@@ -243,9 +243,9 @@ function html(ctx){
   return '<section class="tool" id="tool-latex" aria-labelledby="texH"><div class="tool-head"><h2 id="texH">'+esc(t('latex_h'))+'</h2><p class="tool-p">'+esc(t('latex_p'))+'</p></div>' +
     /* on wide screens: the inputs (.tex-in) sit on the right, the preview and buttons (.tex-out) on the left */
     '<div class="tex-grid"><div class="tex-in">' +
-    '<label class="tf"><span>'+esc(t('tex_input'))+'</span><textarea id="texSrc" aria-describedby="texHint" rows="5" maxlength="4000" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></label>' +
+    '<div class="tf"><p class="tex-lab"><label for="texSrc">'+esc(t('tex_input'))+'</label>'+esc(t('tex_colon'))+'<span id="texHint">'+esc(t('tex_hint'))+'</span></p>' +
+      '<textarea id="texSrc" aria-describedby="texHint" rows="5" maxlength="4000" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div>' +
     '<div class="chips tex-ex" role="group" aria-label="'+esc(t('tex_examples'))+'">' + EXAMPLES.map(function(x, i){ return '<button type="button" class="chip" data-ex="'+i+'">'+esc(t(x.key))+'</button>'; }).join('') + '</div>' +
-    '<p class="tex-hint" id="texHint">'+esc(t('tex_hint'))+'</p>' +
     '<div class="tf tex-align"><span id="texAlignL">'+esc(t('tex_align'))+'</span><div class="seg" role="group" aria-labelledby="texAlignL">' + ALIGNS.map(function(a){
       return '<button type="button" data-align="'+a.id+'" aria-pressed="'+(a.id === state.align)+'">'+alignIcon(a.bars)+'<span>'+esc(t(a.key))+'</span></button>'; }).join('') + '</div></div>' +
     '<label class="tf tex-gap"><span>'+esc(t('tex_gap'))+' <output id="texGapOut" for="texGap">'+gapText()+'</output></span><input type="range" id="texGap" min="0" max="20" step="1" value="'+state.gap+'" aria-valuetext="'+gapText()+'"></label>' +
