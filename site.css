@@ -673,6 +673,9 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
    lenses lines), with a line below them */
 body[data-page="photography"] .page-head,body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:40px 0 14px}
 body[data-page="photography"] #chips,body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+/* My life: the pinned video and its line sit close under the subtitle, and the title starts at the same height as on the pages above */
+body[data-page="life"] .page-head{padding:40px 0 14px}
+body[data-page="life"] .yt.feat{padding-top:14px}
 /* an open collection needs no second line right below the tabs */
 body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;margin-top:0}
 
