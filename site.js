@@ -779,14 +779,15 @@ function playYouTube(box){
 }
 /* Collection banners: a wide photo with an icon, the name, the word "Collection" and a coloured line on top.
    The words are real text, so they stay sharp and follow the language switch. */
+/* white icons with a clear background, as supplied by the site owner: file, width, height */
 var BANNER_ICONS = {
-  brick: ['0 0 100 64', '<path d="M4 30L66 6l30 12-62 24zM4 30v18l30 12 62-24V18M34 42v18"/><path class="stud" d="M59.8 8v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="65.8" cy="8" rx="6" ry="3"/><path class="stud" d="M44.2 14v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="50.2" cy="14" rx="6" ry="3"/><path class="stud" d="M74.8 14v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="80.8" cy="14" rx="6" ry="3"/><path class="stud" d="M28.8 20v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="34.8" cy="20" rx="6" ry="3"/><path class="stud" d="M59.2 20v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="65.2" cy="20" rx="6" ry="3"/><path class="stud" d="M13.2 26v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="19.2" cy="26" rx="6" ry="3"/><path class="stud" d="M43.8 26v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="49.8" cy="26" rx="6" ry="3"/><path class="stud" d="M28.2 32v4a6 3 0 0 0 12 0v-4"/><ellipse class="stud" cx="34.2" cy="32" rx="6" ry="3"/>'],
-  car: ['0 0 120 48', '<path d="M19 36H9q-5 0-5-5 1-8 13-10l22-3Q52 5 71 5q18 0 31 14 14 2 14 11v2q0 4-5 4h-9M41 36h38"/><path d="M47 18q10-9 23-9 12 0 20 10zM69 9v10"/><circle cx="30" cy="36" r="8.5"/><circle cx="90" cy="36" r="8.5"/><path d="M53 27h13"/>']
+  brick: ['Claude_icon_brick.png', 400, 309],
+  car: ['Claude_icon_car.png', 640, 149]
 };
 function bannerImg(c){ return '<img src="'+esc(c.banner.img)+'" alt="" width="1774" height="887">'; }
 function bannerText(c, title){
   var b = c.banner, ic = BANNER_ICONS[b.icon];
-  return '<svg class="banner-icon i-'+b.icon+'" viewBox="'+ic[0]+'" aria-hidden="true" focusable="false">'+ic[1]+'</svg>' +
+  return '<img class="banner-icon i-'+b.icon+'" src="'+ic[0]+'" alt="" width="'+ic[1]+'" height="'+ic[2]+'">' +
     title + ' <span class="banner-word">'+esc(t('coll_word'))+'</span><i aria-hidden="true"></i>';
 }
 /* on the All collections page: a link to the collection */
