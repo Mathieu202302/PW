@@ -665,8 +665,19 @@ body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-
 /* an open collection needs no second line right below the tabs */
 body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;margin-top:0}
 
-/* designed collection covers: the picture already shows the title, so only the item count sits on it */
-.album.has-art .album-cap{padding-top:36px}
-/* in English the title stays for screen readers only; the Chinese page keeps its visible Chinese title */
-html:not([lang="zh-Hant-TW"]) .album.has-art .album-cap b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* collection banners: one per row, the whole 2:1 photo, with the icon and title on the left */
+.albums.two.banners{grid-template-columns:minmax(0,1fr)}
+.album.banner{aspect-ratio:2/1;container-type:inline-size;background:#0b0f16}
+.banner-cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 0 4.2cqw 4.6cqw;
+  background:radial-gradient(ellipse 66% 92% at 0 100%,rgba(4,7,14,.9) 0,rgba(4,7,14,.72) 42%,rgba(4,7,14,0) 100%);
+  font-family:var(--display);text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none}
+.banner-icon{width:max(34px,9cqw);height:auto;margin-bottom:1.6cqw;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.banner-icon.i-car{width:max(44px,12cqw)}
+.banner-icon .stud{fill:#10151f;stroke-width:2.1}
+.banner-cap b{font-size:6.4cqw;font-weight:700;line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.banner-word{margin-top:1.1cqw;font-size:max(9px,2.3cqw);line-height:1.3;letter-spacing:.42em;text-transform:uppercase}
+.banner-cap i{display:block;width:9cqw;height:max(2px,.45cqw);margin-top:1.8cqw;background:var(--accent)}
+/* the item count is read out by screen readers; it isn't drawn on the banner */
+.banner-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[lang="zh-Hant-TW"] .banner-word{font-size:max(10px,2.7cqw);letter-spacing:.7em}
 
