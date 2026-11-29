@@ -97,7 +97,7 @@ h1:focus{outline:none}
   /* a short album list, then "More..." */
   .sub-extra{display:none}
   .sub-more{display:block}
-  .sub .sub-more a{color:var(--teal);font-weight:600}
+  .sub-more a{font-weight:700}   /* bold only: the same colour as the albums above it */
 }
 
 /* ---------- buttons and tags ---------- */
