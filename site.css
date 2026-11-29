@@ -76,6 +76,7 @@ h1:focus{outline:none}
 @media (min-width:901px){.has-sub.dismissed:hover>.sub,.has-sub.dismissed:focus-within>.sub,.has-sub.dismissed.open>.sub{opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .15s,transform .15s,visibility 0s .15s}}
 .sub a{display:block;padding:9px 12px;border-radius:4px;font:500 .95rem var(--display);text-decoration:none}
 .sub a:hover,.sub a:focus-visible{background:var(--teal);color:var(--on-teal)}
+.sub-more{display:none}
 .menu-btn{display:none;margin-left:auto;background:transparent;border:1px solid var(--rule);border-radius:4px;padding:7px 12px;font:500 .9rem var(--display);cursor:pointer}
 .menu-btn:hover{border-color:var(--ink)}
 .progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--teal);transform-origin:0 50%;transform:scaleX(0)}
@@ -93,6 +94,10 @@ h1:focus{outline:none}
   .has-sub.cur .nav-link[aria-current="page"]{box-shadow:none}
   .sub{position:static;width:100%;min-width:0;opacity:1;visibility:visible;transform:none;border:0;box-shadow:none;background:transparent;padding:0 0 10px 12px}
   .sub a{padding:8px 4px;color:var(--graphite)}
+  /* a short album list, then "More..." */
+  .sub-extra{display:none}
+  .sub-more{display:block}
+  .sub .sub-more a{color:var(--teal);font-weight:600}
 }
 
 /* ---------- buttons and tags ---------- */
@@ -664,9 +669,10 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
   .tool .tex-in .tex-gap input{height:44px}
 }
 
-/* Collections and Tools: the tabs sit close under the title, with a line below them */
-body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:40px 0 14px}
-body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+/* Photography, Collections and Tools: the tabs sit close under the title (on Photography, under the camera and
+   lenses lines), with a line below them */
+body[data-page="photography"] .page-head,body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:40px 0 14px}
+body[data-page="photography"] #chips,body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
 /* an open collection needs no second line right below the tabs */
 body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;margin-top:0}
 
@@ -686,21 +692,21 @@ body[data-page="collections"] .coll-sec:first-child{border-top:0;padding-top:0;m
 .banner-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html[lang="zh-Hant-TW"] .banner-word{font-size:max(10px,2.7cqw);letter-spacing:.7em}
 
-/* Tools on phones: "All tools" stays a tab and the tools sit in a drop-down list */
-.tool-menu{display:contents}
-.tool-menu-btn{display:none}
+/* Photography and Tools on phones: the "All" tab stays and the other tabs sit in a drop-down list */
+.list-menu{display:contents}
+.list-btn{display:none}
 @media (max-width:599px){
-  #toolChips{position:relative}
-  .tool-menu-btn{display:inline-flex;align-items:center;gap:10px;color:inherit}
-  .tool-menu-btn::before{content:"";width:6px;height:6px;margin:-3px 0 0 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
-  .tool-menu-btn[aria-expanded="true"]::before{margin-top:3px;transform:rotate(-135deg)}
-  .tool-menu-btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-  .tool-menu{display:none;position:absolute;top:calc(100% - 8px);left:0;right:0;z-index:20;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:0 22px 40px -14px rgba(6,9,10,.55)}
-  .tool-menu-btn[aria-expanded="true"]+.tool-menu{display:flex}
-  .tool-menu .chip{display:block;padding:13px 12px;border:0;border-radius:6px;font-size:1rem}
-  .tool-menu .chip+.chip{margin-top:2px}
-  .tool-menu .chip:hover{background:var(--paper-2)}
-  .tool-menu .chip[aria-current="true"]{background:var(--ink);color:var(--paper)}
+  .chips.has-list{position:relative}
+  .list-btn{display:inline-flex;align-items:center;gap:10px;color:inherit}
+  .list-btn::before{content:"";width:6px;height:6px;margin:-3px 0 0 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+  .list-btn[aria-expanded="true"]::before{margin-top:3px;transform:rotate(-135deg)}
+  .list-btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .list-menu{display:none;position:absolute;top:calc(100% - 8px);left:0;right:0;z-index:20;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:0 22px 40px -14px rgba(6,9,10,.55)}
+  .list-btn[aria-expanded="true"]+.list-menu{display:flex}
+  .list-menu .chip{display:block;padding:13px 12px;border:0;border-radius:6px;font-size:1rem}
+  .list-menu .chip+.chip{margin-top:2px}
+  .list-menu .chip:hover{background:var(--paper-2)}
+  .list-menu .chip[aria-current="true"]{background:var(--ink);color:var(--paper)}
 }
 
 /* the banner at the top of a collection's own page: cropped to 3:1, with a large title in the middle and the item count underneath */

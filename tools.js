@@ -178,9 +178,7 @@ function initState(){
   setNow();
 }
 
-var timer = null, clockTimer = null, menuBound = false;
-function menuOpen(){ var b = document.getElementById('toolMenuBtn'); return !!b && b.getAttribute('aria-expanded') === 'true'; }
-function setMenu(open){ var b = document.getElementById('toolMenuBtn'); if(b) b.setAttribute('aria-expanded', String(open)); }
+var timer = null, clockTimer = null;
 function render(ctx){
   var $ = ctx.$, $$ = ctx.$$, esc = ctx.esc, t = ctx.t, lang = ctx.lang;
   if(!state) initState();
@@ -341,33 +339,16 @@ function render(ctx){
   });
   showGroup();
 
-  /* ---- the "Tool list" menu on phones ---- */
-  var nav = $('#toolChips');
-  nav.addEventListener('click', function(e){
-    if(e.target.closest('#toolMenuBtn')) setMenu(!menuOpen());
-    else if(e.target.closest('#toolMenu a')) setMenu(false);   /* also when the tool picked is already open */
-  });
-  /* keyboard users: moving on past the menu closes it */
-  nav.addEventListener('focusout', function(e){ if(e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false); });
-  if(!menuBound){
-    menuBound = true;
-    /* pointerdown rather than click: iPhones don't send clicks from blank parts of a page */
-    document.addEventListener('pointerdown', function(e){ if(menuOpen() && !e.target.closest('#toolChips')) setMenu(false); });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape' && menuOpen()){ setMenu(false); document.getElementById('toolMenuBtn').focus(); }
-    });
-  }
+  ctx.bindTabList($('#toolChips'));   /* on phones the tool tabs fold into the "Mini tool list" */
 
   /* tools.html shows the cards; tools.html#time and tools.html#units each show one tool (also how the menu links work) */
   var prev = null;
   function draw(){
     var h = location.hash.slice(1);
     if(!TOOL_LIST.some(function(x){ return x.id === h; })) h = 'all';
-    function tab(x){ return '<a class="chip" href="#'+x.id+'" aria-current="'+(x.id === h)+'">'+esc(t(x.name))+'</a>'; }
-    /* wide screens show every tool as a tab; on phones the tool tabs fold into the "Tool list" menu */
-    $('#toolChips').innerHTML = tab({id:'all', name:'all_tools'}) +
-      '<button type="button" class="chip tool-menu-btn'+(h === 'all' ? '' : ' on')+'" id="toolMenuBtn" aria-expanded="false" aria-controls="toolMenu">'+esc(t('tool_menu'))+'</button>' +
-      '<div class="tool-menu" id="toolMenu">' + TOOL_LIST.map(tab).join('') + '</div>';
+    /* wide screens show every tool as a tab; on phones the tool tabs fold into the list */
+    function item(x){ return {id:x.id, label:t(x.name)}; }
+    $('#toolChips').innerHTML = ctx.tabsWithList(item({id:'all', name:'all_tools'}), TOOL_LIST.map(item), h, t('tool_menu'));
     var overview = h === 'all';
     $('.shell', ctx.main).classList.toggle('tool-wide', h === 'time' || h === 'latex');   /* these two use the full width on wide screens */
     $('#toolCards').hidden = !overview; $('#toolViews').hidden = overview;

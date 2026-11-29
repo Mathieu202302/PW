@@ -140,15 +140,23 @@ function hasImg(it){ return !!(it.src || it.drive); }
 function srcOf(it, px){ var d = dims(it); return it.src || (it.drive ? driveImg(it.drive, px) : (it.video ? ytThumb(it.video) : artURI(it.art, d.w, d.h))); }
 
 /* ================= Header, navigation, footer ================= */
+/* The phone menu stays short: it lists the first few albums, then "More..." leads to the page with all of them.
+   Wide screens still show every album in the drop-down list. */
+var PHONE_ALBUMS = 3;
+function subList(n){
+  var cut = !!n.more && n.sub.length > PHONE_ALBUMS;
+  return n.sub.map(function(s, i){ return '<li'+(cut && i >= PHONE_ALBUMS ? ' class="sub-extra"' : '')+'><a href="'+s.href+'">'+esc(s.label)+'</a></li>'; }).join('') +
+    (cut ? '<li class="sub-more"><a href="'+n.more+'" aria-label="'+esc(t('more_albums'))+'">'+esc(t('more'))+'</a></li>' : '');
+}
 function renderHeader(){
   var h = $('#top'), isOpen = h.classList.contains('open');
   var NAV = [
     {key:'photography', label:t('photography'), href:'photography.html',
-     sub:S.albums.map(function(a){ return {label:L(a.name), href:'photography.html#'+a.id}; })},
+     sub:S.albums.map(function(a){ return {label:L(a.name), href:'photography.html#'+a.id}; }), more:'photography.html#all'},
     {key:'collections', label:t('collections'), href:'collections.html',
      sub:S.collections.map(function(c){ return {label:L(c.name), href:'collections.html#'+c.id}; })},
     {key:'life', label:t('life'), href:'life.html',
-     sub:S.life.albums.map(function(a){ return {label:L(a.name), href:'life.html#'+a.id}; })},
+     sub:S.life.albums.map(function(a){ return {label:L(a.name), href:'life.html#'+a.id}; }), more:'life.html#all'},
     {key:'tools', label:t('tools'), href:'tools.html',
      sub:[{label:t('time_h'), href:'tools.html#time'}, {label:t('unit_h'), href:'tools.html#units'}, {label:t('latex_h'), href:'tools.html#latex'}]},
     {key:'career', label:t('career'), href:'career.html'},
@@ -162,7 +170,7 @@ function renderHeader(){
       if(!n.sub) return '<li class="nav-item"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a></li>';
       return '<li class="nav-item has-sub'+(cur ? ' cur' : '')+'"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a>' +
         '<button type="button" class="caret" aria-expanded="false" aria-haspopup="true" aria-label="'+esc(t('open_menu', n.label))+'"></button>' +
-        '<ul class="sub">' + n.sub.map(function(s){ return '<li><a href="'+s.href+'">'+esc(s.label)+'</a></li>'; }).join('') + '</ul></li>';
+        '<ul class="sub">' + subList(n) + '</ul></li>';
     }).join('') + '</ul>' +
     '<div class="nav-tools"><div class="lang" role="group" aria-label="'+esc(t('lang_group'))+'">' +
       '<button type="button" lang="en" data-lang="en" aria-pressed="'+(lang === 'en')+'" aria-label="English">EN</button>' +
@@ -417,6 +425,35 @@ function closeLB(){
 }
 function resetLB(){ if(lb){ lb.el.remove(); lb = null; document.body.style.overflow = ''; } }
 
+/* ================= Tabs that fold into a list on phones =================
+   Used by Photography and Mini tools: wide screens show every tab; on phones the "All" tab stays and the others
+   sit in a drop-down list behind one button. Each tab is {id, label}. */
+function tabsWithList(all, rest, current, listLabel){
+  function tab(x){ return '<a class="chip" href="#'+x.id+'" aria-current="'+(x.id === current)+'">'+esc(x.label)+'</a>'; }
+  return tab(all) +
+    '<button type="button" class="chip list-btn'+(current === all.id ? '' : ' on')+'" id="listBtn" aria-expanded="false" aria-controls="listMenu">'+esc(listLabel)+'</button>' +
+    '<div class="list-menu" id="listMenu">' + rest.map(tab).join('') + '</div>';
+}
+function listOpen(){ var b = document.getElementById('listBtn'); return !!b && b.getAttribute('aria-expanded') === 'true'; }
+function setList(open){ var b = document.getElementById('listBtn'); if(b) b.setAttribute('aria-expanded', String(open)); }
+var listBound = false;
+function bindTabList(nav){
+  nav.classList.add('has-list');
+  nav.addEventListener('click', function(e){
+    if(e.target.closest('#listBtn')) setList(!listOpen());
+    else if(e.target.closest('#listMenu a')) setList(false);   /* also when the entry picked is already open */
+  });
+  /* keyboard users: moving on past the list closes it */
+  nav.addEventListener('focusout', function(e){ if(e.relatedTarget && !nav.contains(e.relatedTarget)) setList(false); });
+  if(listBound) return;
+  listBound = true;
+  /* pointerdown rather than click: iPhones don't send clicks from blank parts of a page */
+  document.addEventListener('pointerdown', function(e){ if(listOpen() && !e.target.closest('.has-list')) setList(false); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && listOpen()){ setList(false); document.getElementById('listBtn').focus(); }
+  });
+}
+
 /* ================= Pages ================= */
 var hashFn = null, clockT = null;
 function onHash(fn){ if(hashFn) removeEventListener('hashchange', hashFn); hashFn = fn; if(fn) addEventListener('hashchange', fn); }
@@ -646,8 +683,10 @@ function renderGallery(cfg){
   function draw(){
     var h = location.hash.slice(1) || 'all';
     if(h !== 'all' && !cfg.albums.some(function(a){ return a.id === h; })) h = 'all';
-    $('#chips').innerHTML = [{id:'all', name:t(cfg.covers ? 'all_albums' : 'all')}].concat(cfg.albums).map(function(a){
-      return '<a class="chip" href="#'+a.id+'" aria-current="'+(a.id === h)+'">'+esc(L(a.name))+'</a>';
+    var allTab = {id:'all', label:t(cfg.covers ? 'all_albums' : 'all')};
+    var albumTabs = cfg.albums.map(function(a){ return {id:a.id, label:L(a.name)}; });
+    $('#chips').innerHTML = cfg.list ? tabsWithList(allTab, albumTabs, h, t(cfg.list)) : [allTab].concat(albumTabs).map(function(a){
+      return '<a class="chip" href="#'+a.id+'" aria-current="'+(a.id === h)+'">'+esc(a.label)+'</a>';
     }).join('');
     var overview = !!cfg.covers && h === 'all', ab = $('#albums');
     if(cfg.covers){
@@ -692,9 +731,10 @@ function renderGallery(cfg){
   } else {
     addEventListener('resize', function(){ if(grid.clientWidth !== laidW) layout(); });
   }
+  if(cfg.list) bindTabList($('#chips'));
   onHash(draw); draw();
 }
-function renderPhotography(){ renderGallery({covers:true, albums:S.albums, items:S.photos, h:'photo_h', p:'photo_p', aria:'albums_aria', count:'photo_count', countIn:'photo_count_in'}); }
+function renderPhotography(){ renderGallery({covers:true, list:'album_menu', albums:S.albums, items:S.photos, h:'photo_h', p:'photo_p', aria:'albums_aria', count:'photo_count', countIn:'photo_count_in'}); }
 function featHTML(f){
   return '<div class="yt feat"><div class="yt-copy"><h2 class="feat-t">'+esc(L(f.title))+'</h2></div>' +
     '<div class="yt-frame" data-v="'+esc(f.id)+'"><button type="button" class="yt-play" aria-label="'+esc(t('yt_play'))+'">' +
@@ -972,7 +1012,7 @@ function renderContact(){
 }
 
 /* ---- Tools (the converters are in tools.js, which only tools.html loads) ---- */
-function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash}); }
+function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash, tabsWithList:tabsWithList, bindTabList:bindTabList}); }
 
 /* ================= Render everything, and switch language ================= */
 var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact, tools:renderTools};
