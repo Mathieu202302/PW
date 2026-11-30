@@ -95,7 +95,7 @@ h1:focus{outline:none}
   .sub{position:static;width:100%;min-width:0;opacity:1;visibility:visible;transform:none;border:0;box-shadow:none;background:transparent;padding:0 0 10px 12px}
   .sub a{padding:8px 4px;color:var(--graphite)}
   /* a short album list, then "More..." */
-  .sub-extra{display:none}
+  .sub-extra,.sub.sub-none{display:none}
   .sub-more{display:block}
   .sub-more a{font-weight:700}   /* bold only: the same colour as the albums above it */
 }

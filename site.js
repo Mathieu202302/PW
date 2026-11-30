@@ -140,9 +140,6 @@ function hasImg(it){ return !!(it.src || it.drive); }
 function srcOf(it, px){ var d = dims(it); return it.src || (it.drive ? driveImg(it.drive, px) : (it.video ? ytThumb(it.video) : artURI(it.art, d.w, d.h))); }
 
 /* ================= Header, navigation, footer ================= */
-/* The phone menu stays short: it lists the first few albums, then "More..." leads to the page with all of them.
-   Wide screens still show every album in the drop-down list. */
-var PHONE_ALBUMS = 3;
 /* The mini tools, in the order of the cards, tabs and menu. One that has its own page names it in `page`;
    the others are parts of tools.html. `beta` adds the Beta label. */
 var MINI_TOOLS = [
@@ -152,21 +149,24 @@ var MINI_TOOLS = [
   {id:'transcribe', name:'tr_h', note:'tr_card', page:'Claude_transcribe.html', beta:true}
 ];
 function betaTag(){ return ' <span class="beta">'+esc(t('beta'))+'</span>'; }
+/* The phone menu stays short. `phone` in the list below is how many entries it shows under a heading (left out: all).
+   When some are left off, "More..." leads to the page with all of them. With 0, only the heading shows.
+   Wide screens still show every entry in the drop-down list. */
 function subList(n){
-  var cut = !!n.more && n.sub.length > PHONE_ALBUMS;
-  return n.sub.map(function(s, i){ return '<li'+(cut && i >= PHONE_ALBUMS ? ' class="sub-extra"' : '')+'><a href="'+s.href+'">'+esc(s.label)+(s.beta ? betaTag() : '')+'</a></li>'; }).join('') +
+  var keep = n.phone === undefined ? n.sub.length : n.phone, cut = !!n.more && keep > 0 && n.sub.length > keep;
+  return n.sub.map(function(s, i){ return '<li'+(i >= keep ? ' class="sub-extra"' : '')+'><a href="'+s.href+'">'+esc(s.label)+(s.beta ? betaTag() : '')+'</a></li>'; }).join('') +
     (cut ? '<li class="sub-more"><a href="'+n.more+'" aria-label="'+esc(t('more_albums'))+'">'+esc(t('more'))+'</a></li>' : '');
 }
 function renderHeader(){
   var h = $('#top'), isOpen = h.classList.contains('open');
   var NAV = [
-    {key:'photography', label:t('photography'), href:'photography.html',
+    {key:'photography', label:t('photography'), href:'photography.html', phone:2,
      sub:S.albums.map(function(a){ return {label:L(a.name), href:'photography.html#'+a.id}; }), more:'photography.html#all'},
     {key:'collections', label:t('collections'), href:'collections.html',
      sub:S.collections.map(function(c){ return {label:L(c.name), href:'collections.html#'+c.id}; })},
-    {key:'life', label:t('life'), href:'life.html',
+    {key:'life', label:t('life'), href:'life.html', phone:0,
      sub:S.life.albums.map(function(a){ return {label:L(a.name), href:'life.html#'+a.id}; }), more:'life.html#all'},
-    {key:'tools', label:t('tools'), href:'tools.html',
+    {key:'tools', label:t('tools'), href:'tools.html', phone:0,
      sub:MINI_TOOLS.map(function(x){ return {label:t(x.name), href:x.page || 'tools.html#'+x.id, beta:x.beta}; })},
     {key:'career', label:t('career'), href:'career.html'},
     {key:'about', label:t('about'), href:'about.html'}
@@ -179,7 +179,7 @@ function renderHeader(){
       if(!n.sub) return '<li class="nav-item"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a></li>';
       return '<li class="nav-item has-sub'+(cur ? ' cur' : '')+'"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a>' +
         '<button type="button" class="caret" aria-expanded="false" aria-haspopup="true" aria-label="'+esc(t('open_menu', n.label))+'"></button>' +
-        '<ul class="sub">' + subList(n) + '</ul></li>';
+        '<ul class="sub'+(n.phone === 0 ? ' sub-none' : '')+'">' + subList(n) + '</ul></li>';
     }).join('') + '</ul>' +
     '<div class="nav-tools"><div class="lang" role="group" aria-label="'+esc(t('lang_group'))+'">' +
       '<button type="button" lang="en" data-lang="en" aria-pressed="'+(lang === 'en')+'" aria-label="English">EN</button>' +
