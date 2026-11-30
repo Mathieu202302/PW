@@ -1015,8 +1015,11 @@ function renderContact(){
 /* ---- Tools (the converters are in tools.js, which only tools.html loads) ---- */
 function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash, tabsWithList:tabsWithList, bindTabList:bindTabList}); }
 
+/* Speech-to-text test page (its code is in Claude_transcribe.js, which only that page loads) */
+function renderTranscribe(){ window.TRANSCRIBE.render({main:main, esc:esc, t:t, lang:lang, pageHead:pageHead}); }
+
 /* ================= Render everything, and switch language ================= */
-var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact, tools:renderTools};
+var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact, tools:renderTools, transcribe:renderTranscribe};
 function renderAll(){
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
   document.title = t('title_' + page);
