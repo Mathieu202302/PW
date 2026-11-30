@@ -672,7 +672,7 @@ body[data-page="photography"] .page-head p{max-width:none;white-space:pre-line;f
 /* Photography, Collections and Tools: the tabs sit close under the title (on Photography, under the camera and
    lenses lines), with a line below them */
 body[data-page="photography"] .page-head,body[data-page="collections"] .page-head,body[data-page="tools"] .page-head{padding:40px 0 14px}
-body[data-page="photography"] #chips,body[data-page="collections"] #chips,body[data-page="tools"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+body[data-page="photography"] #chips,body[data-page="collections"] #chips,body[data-page="tools"] #toolChips,body[data-page="transcribe"] #toolChips{padding-bottom:14px;border-bottom:1px solid var(--rule)}
 /* My life: the pinned video and its line sit close under the subtitle, and the title starts at the same height as on the pages above */
 body[data-page="life"] .page-head{padding:40px 0 14px}
 body[data-page="life"] .yt.feat{padding-top:14px}
@@ -736,9 +736,8 @@ html[lang="zh-Hant-TW"] .page-banner .banner-word{padding-left:.7em;font-size:ma
 }
 .coll-count{margin:14px 0 18px}
 
-/* ---- Speech-to-text test page ---- */
+/* ---- Speech to text ---- */
 body[data-page="transcribe"] .page-head{padding:40px 0 14px}
-.tr-test{margin:0 0 16px;font:500 .95rem/1.5 var(--display);color:var(--graphite)}
 .tool.tr{max-width:640px;margin-bottom:72px}
 .tr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .tr-in,.tr-out{min-width:0}
@@ -781,4 +780,5 @@ body[data-page="transcribe"] .page-head{padding:40px 0 14px}
   .tr-out{display:flex;flex-direction:column}
   .tool.tr textarea{flex:1;min-height:380px}
 }
-
+/* Beta label beside a tool's name (the longer selector keeps the card caption's text style off it) */
+span.beta,.album-cap b span.beta{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 7px;border-radius:999px;background:#F0B429;color:#121618;font:700 .68rem/1.35 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}

@@ -1,4 +1,4 @@
-/* Speech to text, on the visitor's own device (test page: not linked from the menus yet).
+/* Speech to text, on the visitor's own device (a mini tool, still in beta).
    The page reads the sound, cuts it into pieces of up to 29 seconds at quiet moments, and hands each piece to
    Claude_transcribe_worker.js, which runs the Whisper model. No audio or text is sent anywhere.
    Interface text is in i18n.js. */
@@ -397,9 +397,11 @@ function paint(){
 function html(c){
   var t = c.t, esc = c.esc;
   function opts(list, sel){ return list.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
-  return '<div class="shell tool-wide">' + c.pageHead(t('tr_h'), t('tr_sub')) +
-    '<p class="tr-test">' + esc(t('tr_test')) + ' <a href="tools.html">' + esc(t('tr_back')) + '</a></p>' +
-    '<section class="tool tr" id="tool-transcribe" aria-label="' + esc(t('tr_h')) + '">' +
+  return '<div class="shell tool-wide">' + c.pageHead(t('tools_h')) +
+    '<nav class="chips" id="toolChips" aria-label="' + esc(t('tools_aria')) + '">' + c.tabs + '</nav>' +
+    '<div id="toolViews">' +
+    '<section class="tool tr" id="tool-transcribe" aria-labelledby="trH">' +
+    '<h2 id="trH">' + esc(t('tr_h')) + c.betaTag() + '</h2><p class="tool-p">' + esc(t('tr_sub') + (c.lang === 'zh' ? '' : ' ') + t('tr_test')) + '</p>' +
     (supported() ? '' : '<p class="result-note">' + esc(t('tr_unsupported')) + '</p>') +
     '<p class="result-note" id="trCrash" hidden>' + esc(t('tr_crash')) + '</p>' +
     '<div class="tr-grid"><div class="tr-in">' +
@@ -432,7 +434,7 @@ function html(c){
     '<div class="tr-notes"><h2>' + esc(t('tr_privacy_h')) + '</h2><p>' + esc(t('tr_privacy')) + '</p>' +
       '<p>' + esc(t('tr_care')) + '</p>' +
       '<button type="button" class="chip" id="trClear">' + esc(t('tr_clear')) + '</button><p class="tex-hint" id="trCleared" role="status"></p></div>' +
-    '</section></div>';
+    '</section></div></div>';
 }
 
 var guarded = false;

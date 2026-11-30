@@ -151,11 +151,15 @@ function latexCover(){
     '<g fill="#121618" font-family="Georgia,Times New Roman,serif" text-anchor="middle"><text x="300" y="178" font-size="62"><tspan font-style="italic">e</tspan><tspan font-size="36" dy="-26" font-style="italic">i\u03c0</tspan><tspan dy="26"> + 1 = 0</tspan></text></g>' +
     '<g fill="none" stroke="#F0B429" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M122 104V86h18"/><path d="M478 216v18h-18"/></g>');
 }
-var TOOL_LIST = [
-  {id:'time', name:'time_h', note:'time_card', cover:timeCover},
-  {id:'units', name:'unit_h', note:'unit_card', cover:unitCover},
-  {id:'latex', name:'latex_h', note:'latex_card', cover:latexCover}
-];
+function speechCover(){
+  /* a microphone, a sound wave, and the sound written out as lines of text */
+  var s = '<g fill="none" stroke="#F4EFE2" stroke-width="9" stroke-linecap="round"><path d="M76 150a52 52 0 0 0 104 0"/><path d="M128 202v34M98 238h60"/></g><rect x="98" y="62" width="60" height="118" rx="30" fill="#F4EFE2"/>';
+  [26, 62, 104, 70, 120, 46, 84, 30].forEach(function(h, i){ s += '<rect x="'+(212 + i * 18)+'" y="'+(150 - h / 2)+'" width="9" height="'+h+'" rx="4.5" fill="#F0B429"/>'; });
+  s += '<rect x="378" y="62" width="160" height="178" rx="12" fill="#F4EFE2"/>';
+  [118, 96, 124, 82, 108].forEach(function(w, i){ s += '<rect x="399" y="'+(92 + i * 28)+'" width="'+w+'" height="10" rx="5" fill="#121618"/>'; });
+  return svg('#7A3524', '#1A0B08', s);
+}
+var COVERS = {time:timeCover, units:unitCover, latex:latexCover, transcribe:speechCover};
 
 /* ================= Page ================= */
 /* Kept outside render() so entries survive a language switch. */
@@ -181,6 +185,7 @@ function initState(){
 var timer = null, clockTimer = null;
 function render(ctx){
   var $ = ctx.$, $$ = ctx.$$, esc = ctx.esc, t = ctx.t, lang = ctx.lang;
+  var all = ctx.miniTools, here = all.filter(function(x){ return !x.page; });   /* the tools that are parts of this page */
   if(!state) initState();
   var locale = lang === 'zh' ? 'zh-TW' : 'en-US';
   function opts(list, sel){ return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0] === sel ? ' selected' : '')+'>'+esc(o[1])+'</option>'; }).join(''); }
@@ -188,8 +193,8 @@ function render(ctx){
 
   ctx.main.innerHTML = '<div class="shell">' + ctx.pageHead(t('tools_h')) +
     '<nav class="chips" id="toolChips" aria-label="'+esc(t('tools_aria'))+'"></nav><p class="count" id="toolCount" aria-live="polite"></p>' +
-    '<div class="albums" id="toolCards">' + TOOL_LIST.map(function(x){
-      return '<a class="album" href="#'+x.id+'"><img src="'+x.cover()+'" alt=""><span class="album-cap"><b>'+esc(t(x.name))+'</b><span>'+esc(t(x.note))+'</span></span></a>';
+    '<div class="albums" id="toolCards">' + all.map(function(x){
+      return '<a class="album" href="'+(x.page || '#'+x.id)+'"><img src="'+COVERS[x.id]()+'" alt=""><span class="album-cap"><b>'+esc(t(x.name))+(x.beta ? ctx.betaTag() : '')+'</b><span>'+esc(t(x.note))+'</span></span></a>';
     }).join('') + '</div>' +
     '<div class="tools" id="toolViews">' +
     '<section class="tool" id="tool-time" aria-labelledby="timeH"><h2 id="timeH">'+esc(t('time_h'))+'</h2>' +
@@ -345,16 +350,16 @@ function render(ctx){
   var prev = null;
   function draw(){
     var h = location.hash.slice(1);
-    if(!TOOL_LIST.some(function(x){ return x.id === h; })) h = 'all';
+    if(!here.some(function(x){ return x.id === h; })) h = 'all';
     /* wide screens show every tool as a tab; on phones the tool tabs fold into the list */
-    function item(x){ return {id:x.id, label:t(x.name)}; }
-    $('#toolChips').innerHTML = ctx.tabsWithList(item({id:'all', name:'all_tools'}), TOOL_LIST.map(item), h, t('tool_menu'));
+    function item(x){ return {id:x.id, label:t(x.name), beta:x.beta, href:x.page}; }
+    $('#toolChips').innerHTML = ctx.tabsWithList(item({id:'all', name:'all_tools'}), all.map(item), h, t('tool_menu'));
     var overview = h === 'all';
     $('.shell', ctx.main).classList.toggle('tool-wide', h === 'time' || h === 'latex');   /* these two use the full width on wide screens */
     $('#toolCards').hidden = !overview; $('#toolViews').hidden = overview;
-    TOOL_LIST.forEach(function(x){ $('#tool-' + x.id).hidden = x.id !== h; });
+    here.forEach(function(x){ $('#tool-' + x.id).hidden = x.id !== h; });
     $('#toolCount').hidden = !overview;
-    $('#toolCount').textContent = overview ? t('tool_count', TOOL_LIST.length) : '';
+    $('#toolCount').textContent = overview ? t('tool_count', all.length) : '';
     if(h === 'latex') showLatex();   /* the formula renderer is only downloaded when this tool is opened */
     if(prev !== null && prev !== h) window.scrollTo(0, 0);
     prev = h;

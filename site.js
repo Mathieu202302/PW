@@ -143,9 +143,18 @@ function srcOf(it, px){ var d = dims(it); return it.src || (it.drive ? driveImg(
 /* The phone menu stays short: it lists the first few albums, then "More..." leads to the page with all of them.
    Wide screens still show every album in the drop-down list. */
 var PHONE_ALBUMS = 3;
+/* The mini tools, in the order of the cards, tabs and menu. One that has its own page names it in `page`;
+   the others are parts of tools.html. `beta` adds the Beta label. */
+var MINI_TOOLS = [
+  {id:'time', name:'time_h', note:'time_card'},
+  {id:'units', name:'unit_h', note:'unit_card'},
+  {id:'latex', name:'latex_h', note:'latex_card'},
+  {id:'transcribe', name:'tr_h', note:'tr_card', page:'Claude_transcribe.html', beta:true}
+];
+function betaTag(){ return ' <span class="beta">'+esc(t('beta'))+'</span>'; }
 function subList(n){
   var cut = !!n.more && n.sub.length > PHONE_ALBUMS;
-  return n.sub.map(function(s, i){ return '<li'+(cut && i >= PHONE_ALBUMS ? ' class="sub-extra"' : '')+'><a href="'+s.href+'">'+esc(s.label)+'</a></li>'; }).join('') +
+  return n.sub.map(function(s, i){ return '<li'+(cut && i >= PHONE_ALBUMS ? ' class="sub-extra"' : '')+'><a href="'+s.href+'">'+esc(s.label)+(s.beta ? betaTag() : '')+'</a></li>'; }).join('') +
     (cut ? '<li class="sub-more"><a href="'+n.more+'" aria-label="'+esc(t('more_albums'))+'">'+esc(t('more'))+'</a></li>' : '');
 }
 function renderHeader(){
@@ -158,7 +167,7 @@ function renderHeader(){
     {key:'life', label:t('life'), href:'life.html',
      sub:S.life.albums.map(function(a){ return {label:L(a.name), href:'life.html#'+a.id}; }), more:'life.html#all'},
     {key:'tools', label:t('tools'), href:'tools.html',
-     sub:[{label:t('time_h'), href:'tools.html#time'}, {label:t('unit_h'), href:'tools.html#units'}, {label:t('latex_h'), href:'tools.html#latex'}]},
+     sub:MINI_TOOLS.map(function(x){ return {label:t(x.name), href:x.page || 'tools.html#'+x.id, beta:x.beta}; })},
     {key:'career', label:t('career'), href:'career.html'},
     {key:'about', label:t('about'), href:'about.html'}
   ];
@@ -166,7 +175,7 @@ function renderHeader(){
     '<div class="top-in"><a class="brand" href="index.html"><img src="logo-small.png" width="420" height="218" alt=""><span>'+esc(NAME_EN)+'</span></a>' +
     themeBtn().replace('class="theme-btn"','class="theme-btn top-theme"') + '<button type="button" class="menu-btn" aria-expanded="'+isOpen+'" aria-controls="nav">'+esc(t('menu'))+'</button>' +
     '<nav class="nav" id="nav" aria-label="'+esc(t('nav_main'))+'"><ul class="nav-list">' + NAV.map(function(n){
-      var cur = n.key === page ? ' aria-current="page"' : '';
+      var cur = n.key === page || (n.key === 'tools' && page === 'transcribe') ? ' aria-current="page"' : '';
       if(!n.sub) return '<li class="nav-item"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a></li>';
       return '<li class="nav-item has-sub'+(cur ? ' cur' : '')+'"><a class="nav-link" href="'+n.href+'"'+cur+'>'+esc(n.label)+'</a>' +
         '<button type="button" class="caret" aria-expanded="false" aria-haspopup="true" aria-label="'+esc(t('open_menu', n.label))+'"></button>' +
@@ -429,7 +438,7 @@ function resetLB(){ if(lb){ lb.el.remove(); lb = null; document.body.style.overf
    Used by Photography and Mini tools: wide screens show every tab; on phones the "All" tab stays and the others
    sit in a drop-down list behind one button. Each tab is {id, label}. */
 function tabsWithList(all, rest, current, listLabel){
-  function tab(x){ return '<a class="chip" href="#'+x.id+'" aria-current="'+(x.id === current)+'">'+esc(x.label)+'</a>'; }
+  function tab(x){ return '<a class="chip" href="'+(x.href || '#'+x.id)+'" aria-current="'+(x.id === current)+'">'+esc(x.label)+(x.beta ? betaTag() : '')+'</a>'; }
   return tab(all) +
     '<button type="button" class="chip list-btn'+(current === all.id ? '' : ' on')+'" id="listBtn" aria-expanded="false" aria-controls="listMenu">'+esc(listLabel)+'</button>' +
     '<div class="list-menu" id="listMenu">' + rest.map(tab).join('') + '</div>';
@@ -1013,10 +1022,16 @@ function renderContact(){
 }
 
 /* ---- Tools (the converters are in tools.js, which only tools.html loads) ---- */
-function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash, tabsWithList:tabsWithList, bindTabList:bindTabList}); }
+function renderTools(){ window.TOOLS.render({main:main, $:$, $$:$$, esc:esc, t:t, lang:lang, pageHead:pageHead, onHash:onHash, tabsWithList:tabsWithList, bindTabList:bindTabList, miniTools:MINI_TOOLS, betaTag:betaTag}); }
 
-/* Speech-to-text test page (its code is in Claude_transcribe.js, which only that page loads) */
-function renderTranscribe(){ window.TRANSCRIBE.render({main:main, esc:esc, t:t, lang:lang, pageHead:pageHead}); }
+/* Speech to text: a mini tool with its own page (its code is in Claude_transcribe.js, which only that page loads).
+   It has the same heading and tool tabs as the Mini tools page. */
+function renderTranscribe(){
+  function item(x){ return {id:x.id, label:t(x.name), beta:x.beta, href:x.page || 'tools.html#'+x.id}; }
+  var tabs = tabsWithList({id:'all', label:t('all_tools'), href:'tools.html'}, MINI_TOOLS.map(item), 'transcribe', t('tool_menu'));
+  window.TRANSCRIBE.render({main:main, esc:esc, t:t, lang:lang, pageHead:pageHead, tabs:tabs, betaTag:betaTag});
+  bindTabList($('#toolChips'));
+}
 
 /* ================= Render everything, and switch language ================= */
 var pages = {home:renderHome, photography:renderPhotography, collections:renderCollections, life:renderLife, career:renderCareer, about:renderAbout, contact:renderContact, tools:renderTools, transcribe:renderTranscribe};
