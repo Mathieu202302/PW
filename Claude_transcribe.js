@@ -86,7 +86,7 @@ var state = null, ctx = null, worker = null, loaded = '', gpuFailed = false, job
 function initState(lang){
   var crashed = false;
   try{ crashed = sessionStorage.getItem(FLAG) === '1'; sessionStorage.removeItem(FLAG); }catch(e){}
-  state = {file: null, name: '', kind: '', recUrl: '', seconds: 0, model: isMobile() ? 'fast' : 'balanced',
+  state = {file: null, name: '', kind: '', url: '', url2: '', player: null, previewNote: '', length: 0, seconds: 0, model: isMobile() ? 'fast' : 'balanced',
     spoken: lang === 'zh' ? 'zh' : 'en', spokenSet: false, cpu: false, status: 'idle', err: '', note: '',
     done: 0, loadedBytes: 0, totalBytes: 0, device: '', fellBack: false, segs: [], text: '', edited: false,
     crashed: crashed, recSeconds: 0, recording: false, asking: false};
@@ -132,8 +132,8 @@ function mediaSeconds(file){
     a.src = url;
   });
 }
-function decode(file){
-  return file.arrayBuffer().then(function(buf){
+function decode(source){
+  return Promise.resolve(source).then(function(buf){
     var ac = new OfflineAudioContext(1, 1, RATE);   /* decoding through this context also converts to 16,000 per second */
     return new Promise(function(resolve, reject){
       var p = ac.decodeAudioData(buf, resolve, reject);
@@ -144,6 +144,26 @@ function decode(file){
     for(var c = 0; c < ch; c++){ var d = a.getChannelData(c); for(var i = 0; i < n; i++) mix[i] += d[i] / ch; }
     return mix;
   }, function(){ throw {code: 'read'}; });
+}
+/* .mov, .mp4 and .m4a: only the sound is taken out of the file, so a large video is fine. Other files, and
+   kinds of sound that cannot be taken out, are read whole by the browser and have to be within the size limit. */
+function readSound(file, lim){
+  function whole(){
+    if(file.size > lim.bytes) return Promise.reject({code: 'big'});
+    return mediaSeconds(file).then(function(s){
+      if(s > lim.seconds + 1) throw {code: 'long'};
+      return decode(file.arrayBuffer());
+    });
+  }
+  return window.TRANSCRIBE_MP4.extract(file, lim.seconds, lim.bytes).then(function(found){
+    if(!found) return whole();
+    return decode(found.data).then(function(audio){
+      var gap = Math.round(Math.min(found.delay, lim.seconds) * RATE);
+      if(gap < RATE / 20) return audio;
+      var later = new Float32Array(gap + audio.length); later.set(audio, gap);   /* keeps subtitle times in step with the video */
+      return later;
+    }, whole);
+  });
 }
 
 /* ---- the whole job ---- */
@@ -167,12 +187,7 @@ function start(){
   state.done = 0; state.loadedBytes = state.totalBytes = 0; state.fellBack = false; state.crashed = false;
   try{ sessionStorage.setItem(FLAG, '1'); }catch(e){}
   keepAwake(); paint();
-  if(file.size > lim.bytes) return finish('error', 'big');
-  mediaSeconds(file).then(function(s){
-    alive();
-    if(s > lim.seconds + 1) throw {code: 'long'};
-    return decode(file);
-  }).then(function(audio){
+  readSound(file, lim).then(function(audio){
     alive();
     state.seconds = audio.length / RATE;
     if(state.seconds > lim.seconds + 1) throw {code: 'long'};
@@ -221,7 +236,7 @@ function start(){
     if(mine !== job) return;
     var code = e && e.code ? e.code : 'run';
     if(e && e.detail && window.console) console.warn('Transcription: ' + code + ': ' + e.detail);
-    if(code !== 'read' && code !== 'long' && code !== 'silent') stopWorker();
+    if(['read', 'long', 'big', 'silent', 'noaudio'].indexOf(code) < 0) stopWorker();
     finish('error', code);
   });
 }
@@ -230,11 +245,49 @@ function stop(){
   job++; stopWorker(); finish('stopped');
 }
 
+/* ---- preview: plays the chosen file straight from the device ---- */
+function looksLikeVideo(file, name){
+  return /^video\//.test(file.type) || (!/^audio\//.test(file.type) && /\.(mov|mp4|m4v|webm|mkv|ogv|avi|3gp)$/i.test(name));
+}
+function makePlayer(video, source, retried){
+  var el = document.createElement(video ? 'video' : 'audio'), url = state.url;
+  var current = function(){ return state.player === el; };
+  el.controls = true; el.preload = 'metadata';
+  if(video){ el.playsInline = true; el.setAttribute('playsinline', ''); }
+  el.onloadedmetadata = function(){
+    if(!current()) return;
+    if(isFinite(el.duration) && el.duration > 0 && state.kind !== 'rec') state.length = el.duration;
+    /* sound only, or a kind of picture this browser cannot show */
+    if(video && !el.videoWidth){ state.previewNote = 'tr_prev_sound'; el.onloadedmetadata = el.onerror = null; makePlayer(false, source, retried); }
+    paint();
+  };
+  el.onerror = function(){
+    if(!current()) return;
+    /* some browsers play a .mov only when it is called an MP4 (the two are built alike); slice() makes no copy */
+    if(!retried && /\.(mov|qt)$/i.test(state.name)){
+      if(state.url2) URL.revokeObjectURL(state.url2);
+      state.url2 = URL.createObjectURL(state.file.slice(0, state.file.size, 'video/mp4'));
+      makePlayer(video, state.url2, true);
+    }else{ state.player = null; state.previewNote = 'tr_prev_none'; }
+    paint();
+  };
+  el.src = (source || url) + (video ? '#t=0.001' : '');   /* the #t part makes phones show the first frame */
+  state.player = el;
+}
+function dropPreview(){
+  if(state.player){ state.player.onloadedmetadata = state.player.onerror = null; state.player.pause(); state.player.removeAttribute('src'); state.player.load(); }
+  if(state.url) URL.revokeObjectURL(state.url);
+  if(state.url2) URL.revokeObjectURL(state.url2);
+  state.player = null; state.url = state.url2 = state.previewNote = ''; state.length = 0;
+}
+
 /* ---- choosing and recording ---- */
 function setFile(file, name, kind){
-  if(state.recUrl){ URL.revokeObjectURL(state.recUrl); state.recUrl = ''; }
+  dropPreview();
   state.file = file; state.name = name; state.kind = kind || ''; state.seconds = 0; state.err = ''; state.note = '';
-  if(kind === 'rec') state.recUrl = URL.createObjectURL(file);
+  if(kind === 'rec') state.length = state.recSeconds;
+  state.url = URL.createObjectURL(file);
+  makePlayer(kind !== 'rec' && looksLikeVideo(file, name), '', false);
   if(state.status === 'error') state.status = state.segs.length ? 'stopped' : 'idle';
   paint();
 }
@@ -242,7 +295,7 @@ function canRecord(){ return !!(navigator.mediaDevices && navigator.mediaDevices
 function record(){
   if(state.recording){ if(recorder) recorder.stop(); return; }
   if(state.asking || busy()) return;
-  state.asking = true; state.err = ''; paint();
+  state.asking = true; state.err = ''; if(state.player) state.player.pause(); paint();
   navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
     var bits = [], rec, tick;
     var off = function(){ stream.getTracks().forEach(function(tr){ tr.stop(); }); };
@@ -272,6 +325,7 @@ function save(name, text, type){
 
 /* ================= Drawing ================= */
 function mb(n){ return Math.round(n / 1e6); }
+function size(n){ return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
 function statusText(){
   var t = ctx.t, s = state.status;
   if(state.recording) return t('tr_recording', clock(state.recSeconds), clock(limits().seconds));
@@ -281,16 +335,21 @@ function statusText(){
   if(s === 'working') return t('tr_working', Math.round(state.done * 100), clock(state.done * state.seconds), clock(state.seconds));
   if(s === 'done') return t(state.device === 'webgpu' ? 'tr_done_gpu' : 'tr_done_cpu');
   if(s === 'stopped') return t('tr_stopped');
-  if(s === 'error') return t('tr_err_' + (['read','long','big','silent','download','integrity','start','run','mic'].indexOf(state.err) < 0 ? 'run' : state.err), Math.round(limits().seconds / 60), mb(limits().bytes));
+  if(s === 'error') return t('tr_err_' + (['read','long','big','silent','noaudio','download','integrity','start','run','mic'].indexOf(state.err) < 0 ? 'run' : state.err), Math.round(limits().seconds / 60), mb(limits().bytes));
   return state.note ? t(state.note) : '';
 }
 var lastStatus = '';
 function paint(){
   var root = $('#tool-transcribe'); if(!root) return;
   var t = ctx.t, on = busy(), locked = on || state.recording || state.asking;
-  $('#trPicked').textContent = state.file ? (state.kind === 'rec' ? t('tr_your_rec', clock(state.recSeconds)) : t('tr_picked', state.name)) : t('tr_none');
-  var keep = $('#trKeep'); keep.hidden = !state.recUrl;
-  if(state.recUrl){ keep.href = state.recUrl; keep.download = state.name; }
+  $('#trPicked').textContent = !state.file ? t('tr_none') : state.kind === 'rec' ? t('tr_your_rec', clock(state.length)) :
+    t('tr_picked', state.name) + ' · ' + size(state.file.size) + (state.length ? ' · ' + clock(state.length) : '');
+  var keep = $('#trKeep'); keep.hidden = state.kind !== 'rec';
+  if(state.kind === 'rec'){ keep.href = state.url; keep.download = state.name; }
+  var slot = $('#trPlayer');
+  if(slot.firstChild !== state.player){ slot.textContent = ''; if(state.player) slot.appendChild(state.player); }
+  if(state.player) state.player.setAttribute('aria-label', t('tr_preview'));
+  var pn = $('#trPrevNote'); pn.hidden = !state.previewNote; pn.textContent = state.previewNote ? t(state.previewNote) : '';
   $('#trFile').disabled = locked;
   $('#trDrop').classList.toggle('off', locked);
   var rb = $('#trRec'); rb.hidden = !canRecord(); rb.disabled = on || state.asking;
@@ -331,10 +390,12 @@ function html(c){
     (supported() ? '' : '<p class="result-note">' + esc(t('tr_unsupported')) + '</p>') +
     '<p class="result-note" id="trCrash" hidden>' + esc(t('tr_crash')) + '</p>' +
     '<div class="tr-grid"><div class="tr-in">' +
-      '<label class="tr-drop" id="trDrop"><input type="file" id="trFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.mp4,.mov,.webm,.ogg,.flac,.aac">' +
+      '<label class="tr-drop" id="trDrop"><input type="file" id="trFile" accept="audio/*,video/*,video/quicktime,.mov,.mp4,.m4v,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">' +
         '<b>' + esc(t('tr_choose')) + '</b><span>' + esc(t('tr_limit', Math.round(limits().seconds / 60), mb(limits().bytes))) + '</span></label>' +
       '<div class="tr-actions"><button type="button" class="btn line" id="trRec"></button></div>' +
-      '<p class="tr-picked" id="trPicked"></p><a class="tr-keep" id="trKeep" hidden>' + esc(t('tr_keep')) + '</a>' +
+      '<p class="tr-picked" id="trPicked"></p>' +
+      '<div class="tr-prev"><div id="trPlayer"></div><p class="tex-hint" id="trPrevNote" hidden></p></div>' +
+      '<a class="tr-keep" id="trKeep" hidden>' + esc(t('tr_keep')) + '</a>' +
       '<div class="tr-opts">' +
         '<label class="tf"><span>' + esc(t('tr_lang')) + '</span><select id="trLang">' + opts(LANGS, state.spoken) + '</select></label>' +
         '<label class="tf"><span>' + esc(t('tr_model')) + '</span><select id="trModel">' + opts(MODELS.map(function(m){ return [m[0], t(m[1])]; }), state.model) + '</select></label>' +
