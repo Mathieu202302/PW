@@ -759,6 +759,7 @@ body[data-page="transcribe"] .page-head{padding:40px 0 14px}
 .tr-prev video{display:block;width:100%;max-height:320px;margin-top:10px;background:#000;border-radius:8px}
 .tr-prev audio{display:block;width:100%;margin-top:10px}
 .tr-prev .tex-hint{margin-top:6px}
+.tr-picked[data-kind="err"]{color:var(--err);font-weight:600}
 .tr-keep{display:inline-block;margin-top:4px;font:600 .9rem var(--display);color:var(--teal)}
 .tr-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 10px;margin-top:16px}
 .tr-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font:500 .9rem/1.5 var(--display);cursor:pointer}

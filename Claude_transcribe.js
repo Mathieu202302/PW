@@ -76,7 +76,9 @@ function baseName(name){ return String(name || 'transcript').replace(/\.[^.]{1,5
 function isMobile(){
   return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 1);
 }
-function limits(){ return isMobile() ? {seconds: 600, bytes: 200e6} : {seconds: 1800, bytes: 500e6}; }
+/* Phones and tablets: no file over `bytes` is accepted. Computers: only files that must be read whole have to be
+   within `bytes` (see readSound). */
+function limits(){ return isMobile() ? {seconds: 600, bytes: 100e6} : {seconds: 1800, bytes: 500e6}; }
 function supported(){
   return !!(window.Worker && window.WebAssembly && window.OfflineAudioContext && window.crypto && window.crypto.subtle);
 }
@@ -87,7 +89,8 @@ function initState(lang){
   var crashed = false;
   try{ crashed = sessionStorage.getItem(FLAG) === '1'; sessionStorage.removeItem(FLAG); }catch(e){}
   state = {file: null, name: '', kind: '', url: '', url2: '', player: null, previewNote: '', length: 0, seconds: 0, model: isMobile() ? 'fast' : 'balanced',
-    spoken: lang === 'zh' ? 'zh' : 'en', spokenSet: false, cpu: false, status: 'idle', err: '', note: '',
+    spoken: lang === 'zh' ? 'zh' : 'en', spokenSet: false,
+    cpu: isMobile(),   /* compatibility mode: on by default on phones, where the graphics processor can fail without it */ status: 'idle', err: '', note: '',
     done: 0, loadedBytes: 0, totalBytes: 0, device: '', fellBack: false, segs: [], text: '', edited: false,
     crashed: crashed, recSeconds: 0, recording: false, asking: false};
 }
@@ -282,13 +285,19 @@ function dropPreview(){
 }
 
 /* ---- choosing and recording ---- */
+/* A file over the phone limit is turned away as soon as it is chosen: it is not previewed or read. */
+function refuseFile(){
+  dropPreview();
+  state.file = null; state.kind = ''; state.note = ''; state.status = 'error'; state.err = 'phonebig';
+  paint();
+}
 function setFile(file, name, kind){
   dropPreview();
   state.file = file; state.name = name; state.kind = kind || ''; state.seconds = 0; state.err = ''; state.note = '';
   if(kind === 'rec') state.length = state.recSeconds;
   state.url = URL.createObjectURL(file);
   makePlayer(kind !== 'rec' && looksLikeVideo(file, name), '', false);
-  if(state.status === 'error') state.status = state.segs.length ? 'stopped' : 'idle';
+  if(state.status === 'error') state.status = 'idle';
   paint();
 }
 function canRecord(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
@@ -335,7 +344,7 @@ function statusText(){
   if(s === 'working') return t('tr_working', Math.round(state.done * 100), clock(state.done * state.seconds), clock(state.seconds));
   if(s === 'done') return t(state.device === 'webgpu' ? 'tr_done_gpu' : 'tr_done_cpu');
   if(s === 'stopped') return t('tr_stopped');
-  if(s === 'error') return t('tr_err_' + (['read','long','big','silent','noaudio','download','integrity','start','run','mic'].indexOf(state.err) < 0 ? 'run' : state.err), Math.round(limits().seconds / 60), mb(limits().bytes));
+  if(s === 'error') return t('tr_err_' + (['read','long','big','silent','noaudio','phonebig','download','integrity','start','run','mic'].indexOf(state.err) < 0 ? 'run' : state.err), Math.round(limits().seconds / 60), mb(limits().bytes));
   return state.note ? t(state.note) : '';
 }
 var lastStatus = '';
@@ -358,7 +367,11 @@ function paint(){
   var go = $('#trGo'); go.disabled = !state.file || locked; go.hidden = on;
   $('#trStop').hidden = !on;
   var st = $('#trStatus'), msg = statusText();
-  st.textContent = msg; st.hidden = !msg; st.setAttribute('data-kind', state.status === 'error' ? 'err' : '');
+  /* a refused file is reported right under the file box, where a phone user is looking */
+  var refused = state.status === 'error' && state.err === 'phonebig', picked = $('#trPicked');
+  if(refused) picked.textContent = msg;
+  picked.setAttribute('data-kind', refused ? 'err' : '');
+  st.textContent = msg; st.hidden = !msg || refused; st.setAttribute('data-kind', state.status === 'error' ? 'err' : '');
   /* screen readers hear changes of stage, not every second */
   var stage = state.recording ? 'rec' : state.status + state.err;
   if(stage !== lastStatus){ lastStatus = stage; $('#trSay').textContent = msg; }
@@ -391,7 +404,7 @@ function html(c){
     '<p class="result-note" id="trCrash" hidden>' + esc(t('tr_crash')) + '</p>' +
     '<div class="tr-grid"><div class="tr-in">' +
       '<label class="tr-drop" id="trDrop"><input type="file" id="trFile" accept="audio/*,video/*,video/quicktime,.mov,.mp4,.m4v,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">' +
-        '<b>' + esc(t('tr_choose')) + '</b><span>' + esc(t('tr_limit', Math.round(limits().seconds / 60), mb(limits().bytes))) + '</span></label>' +
+        '<b>' + esc(t('tr_choose')) + '</b><span>' + esc(t(isMobile() ? 'tr_limit_phone' : 'tr_limit', Math.round(limits().seconds / 60), mb(limits().bytes))) + '</span></label>' +
       '<div class="tr-actions"><button type="button" class="btn line" id="trRec"></button></div>' +
       '<p class="tr-picked" id="trPicked"></p>' +
       '<div class="tr-prev"><div id="trPlayer"></div><p class="tex-hint" id="trPrevNote" hidden></p></div>' +
@@ -429,7 +442,10 @@ function render(c){
   else if(!state.spokenSet && !state.file && !state.segs.length) state.spoken = c.lang === 'zh' ? 'zh' : 'en';
   c.main.innerHTML = html(c);
   var t = c.t, fileEl = $('#trFile'), drop = $('#trDrop');
-  function pick(f){ if(f && !busy() && !state.recording) setFile(f, f.name || 'recording'); }
+  function pick(f){
+    if(!f || busy() || state.recording) return;
+    if(isMobile() && f.size > limits().bytes) refuseFile(); else setFile(f, f.name || 'recording');
+  }
   fileEl.addEventListener('change', function(){ pick(fileEl.files[0]); fileEl.value = ''; });
   ['dragenter', 'dragover'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
