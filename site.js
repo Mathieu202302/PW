@@ -955,17 +955,74 @@ function renderCareer(){
   onHash(null);
 }
 
+/* ---- Music on the About me page: a play button, a bar to move around in the song, and the album cover.
+   The audio object lives outside the page, so the music keeps playing when the language is switched. ---- */
+var moonAudio = null;
+function clock(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function musicCard(){
+  var m = S.music; if(!m) return '';
+  var site = '<a href="https://www.classicals.de" target="_blank" rel="noopener noreferrer">Classicals.de</a>',
+      lic = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>';
+  return '<div class="music" id="music" role="group" aria-label="'+esc(t('music_label'))+'">' +
+    '<img class="music-cover" src="'+esc(m.cover)+'" width="600" height="600" alt="'+esc(t('music_cover_alt'))+'">' +
+    '<div class="music-meta"><div class="music-k">'+esc(t('music_label'))+'</div><div class="music-t">'+esc(t('music_title'))+'</div><div class="music-by">'+esc(t('music_by'))+'</div></div>' +
+    '<div class="music-row"><button type="button" class="music-btn" id="musicBtn" aria-label="'+esc(t('music_play'))+'">' +
+      '<svg class="ic-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
+      '<svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button>' +
+      '<input class="music-bar" id="musicBar" type="range" min="0" max="'+m.seconds+'" step="1" value="0" aria-label="'+esc(t('music_seek'))+'">' +
+      '<span class="music-time"><span id="musicNow">0:00</span> / <span id="musicLen">'+clock(m.seconds)+'</span></span></div>' +
+    '<div class="music-msg" id="musicMsg" role="alert"></div>' +
+    '<div class="music-credit">'+t('music_credit', site, lic)+'</div></div>';
+}
+function bindMusic(){
+  var m = S.music, card = $('#music'); if(!m || !card) return;
+  if(!moonAudio){ moonAudio = new Audio(); moonAudio.preload = 'none'; moonAudio.src = m.src; }
+  var a = moonAudio, btn = $('#musicBtn'), bar = $('#musicBar'), now = $('#musicNow'), len = $('#musicLen'), msg = $('#musicMsg');
+  function total(){ return isFinite(a.duration) && a.duration > 0 ? a.duration : m.seconds; }
+  function paint(){
+    var T = total(), c = Math.min(a.currentTime || 0, T);
+    card.classList.toggle('on', !a.paused);
+    btn.setAttribute('aria-label', t(a.paused ? 'music_play' : 'music_pause'));
+    bar.max = Math.round(T); bar.value = Math.round(c); bar.style.setProperty('--p', (T ? c / T * 100 : 0) + '%');
+    bar.setAttribute('aria-valuetext', clock(c) + ' / ' + clock(T));
+    now.textContent = clock(c); len.textContent = clock(T);
+  }
+  function fail(){ card.classList.remove('wait'); a.pause(); msg.textContent = t('music_err'); paint(); }
+  a.onplay = a.onpause = a.ontimeupdate = a.onloadedmetadata = a.ondurationchange = a.onseeked = paint;
+  a.onplaying = function(){ card.classList.remove('wait'); msg.textContent = ''; paint(); };
+  a.onwaiting = function(){ card.classList.add('wait'); };
+  a.onended = function(){ a.currentTime = 0; paint(); };
+  a.onerror = fail;
+  btn.onclick = function(){
+    if(!a.paused){ a.pause(); return; }
+    msg.textContent = ''; card.classList.add('wait');
+    if(a.error) a.load();   /* try the file again after a failed load */
+    var p = a.play();
+    if(p && p.catch) p.catch(function(){ if(!a.paused) return; fail(); });
+    if('mediaSession' in navigator && window.MediaMetadata){
+      try{
+        navigator.mediaSession.metadata = new MediaMetadata({title: t('music_title'), artist: t('music_by'), artwork: [{src: m.cover, sizes: '600x600', type: 'image/svg+xml'}]});
+        navigator.mediaSession.setActionHandler('play', function(){ a.play(); });
+        navigator.mediaSession.setActionHandler('pause', function(){ a.pause(); });
+      }catch(e){}
+    }
+  };
+  bar.oninput = function(){ a.currentTime = +bar.value; paint(); };
+  paint();
+}
+
 /* ---- About ---- */
 function renderAbout(){
   main.innerHTML = '<div class="shell">' + pageHead(t('about_h'), t('about_p')) +
   '<figure class="wide"><img src="matthew-wide.jpg" width="1920" height="1080" alt="'+esc(t('wide_alt'))+'"></figure>' +
   '<div class="about-grid"><div><h2 class="display" style="font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1">'+esc(t('about_hi'))+'</h2></div><div class="about-text">' +
-    '<p>'+esc(t('about_p1'))+'</p><p>'+esc(t('about_p2'))+'</p><p>'+esc(t('about_p2b'))+'</p>' + roleList() +
+    '<p>'+esc(t('about_p1'))+'</p><p>'+esc(t('about_p2'))+'</p><p>'+esc(t('about_p2b'))+'</p>' + musicCard() + roleList() +
     '<dl class="facts"><div><dt>'+esc(t('f_grew'))+'</dt><dd>'+esc(t('v_grew'))+'</dd></div><div><dt>'+esc(t('f_lives'))+'</dt><dd>'+esc(L(P.location))+'</dd></div>' +
     '<div><dt>'+esc(t('f_study'))+'</dt><dd>'+esc(t('v_study'))+'</dd></div><div><dt>'+esc(t('f_grad'))+'</dt><dd>'+esc(t('v_grad'))+'</dd></div>' +
     '<div><dt>'+esc(t('f_into'))+'</dt><dd>'+esc(t('v_into'))+'</dd></div></dl>' +
     '<div class="about-links"><a class="btn solid" href="photography.html">'+esc(t('about_btn1'))+'</a><a class="btn line" href="collections.html">'+esc(t('about_btn2'))+'</a></div>' +
   '</div></div></div>';
+  bindMusic();
   onHash(null);
 }
 

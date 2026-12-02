@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new longer code (four parts, like 1.8897.288.90; the middle numbers can be anything) and the new date. */
-  version: {number: '1.7226.6500053983061.94118097106148', date: '2026-11-30'},
+  version: {number: '1.6930.4186444235680.66389191985834', date: '2026-12-01'},
 
   /* Opening screen of the home page: a full-screen photo with the word Welcome written over it.
      drive is the file id of the photo; pos is the part of the photo kept in view (x y). */
@@ -39,6 +39,10 @@ window.SITE = {
      address, so the address itself never appears on the site, and it is safe to publish.
      (accessKey is an optional alternative: a key from web3forms.com. Leave it empty.) */
   contact: {formId: 'e7150ffdfb35b916eef77496f1489613', accessKey: ''},
+
+  /* The piece of music on the About me page. src is the audio file, cover is the album cover picture, seconds is the length
+     (shown before the file is loaded). The file is only downloaded when a visitor presses play. */
+  music: {src: 'Claude_Moonlight_Sonata.mp3', cover: 'Claude_moonlight_cover.svg', seconds: 371},
 
   /* Photography: albums and photos. Pictures are fetched from Google Drive by file id. cover is the id of the photo shown as the album's cover on the Photography page (pick a horizontal one). */
   albums: [
