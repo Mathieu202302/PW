@@ -323,10 +323,16 @@ h1:focus{outline:none}
 .about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 /* the music card on the About me page */
 .music{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-areas:"cover meta" "cover row" "credit credit";gap:8px 20px;align-items:center;max-width:620px;margin:6px 0 1.6em;padding:16px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2)}
-.music-cover{grid-area:cover;width:132px;height:132px;display:block;border-radius:6px;object-fit:cover;box-shadow:0 14px 28px -16px rgba(6,9,10,.6);transition:box-shadow .3s}
-.music.on .music-cover{box-shadow:0 0 0 2px var(--amber),0 14px 28px -16px rgba(6,9,10,.6)}
+/* the record: the grooves turn while the music plays, the shine on top stays still, and the album picture is the label in the middle */
+.vinyl{grid-area:cover;position:relative;width:132px;height:132px;border-radius:50%;box-shadow:0 14px 28px -14px rgba(6,9,10,.65)}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.2) 14%,transparent 22% 58%,rgba(255,255,255,.16) 64%,transparent 72%)}
+.vinyl-disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#0B0B0D 0 1.5px,#1C1C20 2px 3px);animation:vinyl-spin 3s linear infinite;animation-play-state:paused}
+.music.on .vinyl-disc{animation-play-state:running}
+.vinyl-disc::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid rgba(255,255,255,.07)}
+.vinyl-label{position:absolute;inset:27%;border-radius:50%;background-color:#16244A;background-size:158%;background-position:95.5% 45.5%;box-shadow:0 0 0 2px #0B0B0D}
+.vinyl-label::after{content:"";position:absolute;left:50%;top:50%;width:9%;height:9%;margin:-4.5% 0 0 -4.5%;border-radius:50%;background:var(--paper-2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+@keyframes vinyl-spin{to{transform:rotate(360deg)}}
 .music-meta{grid-area:meta;align-self:end;min-width:0}
-.music-k{font:600 .8rem var(--display);color:var(--graphite);letter-spacing:.04em;text-transform:uppercase}
 .music-t{font:700 1.15rem/1.3 var(--display);margin:2px 0}
 .music-by{font:500 .9rem/1.4 var(--display);color:var(--graphite)}
 .music-row{grid-area:row;align-self:start;display:flex;align-items:center;gap:12px;margin-top:6px;min-width:0}
@@ -344,7 +350,7 @@ h1:focus{outline:none}
 .music-credit a:hover{color:var(--teal)}
 @media (max-width:520px){
   .music{grid-template-columns:88px minmax(0,1fr);grid-template-areas:"cover meta" "row row" "credit credit";padding:14px;gap:10px 14px}
-  .music-cover{width:88px;height:88px}
+  .vinyl{width:88px;height:88px}
   .music-meta{align-self:center}
 }
 @media (max-width:860px){

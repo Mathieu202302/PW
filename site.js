@@ -963,9 +963,9 @@ function musicCard(){
   var m = S.music; if(!m) return '';
   var site = '<a href="https://www.classicals.de" target="_blank" rel="noopener noreferrer">Classicals.de</a>',
       lic = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>';
-  return '<div class="music" id="music" role="group" aria-label="'+esc(t('music_label'))+'">' +
-    '<img class="music-cover" src="'+esc(m.cover)+'" width="600" height="600" alt="'+esc(t('music_cover_alt'))+'">' +
-    '<div class="music-meta"><div class="music-k">'+esc(t('music_label'))+'</div><div class="music-t">'+esc(t('music_title'))+'</div><div class="music-by">'+esc(t('music_by'))+'</div></div>' +
+  return '<div class="music" id="music" role="group" aria-label="'+esc(t('music_title'))+'">' +
+    '<div class="vinyl" role="img" aria-label="'+esc(t('music_cover_alt'))+'"><div class="vinyl-disc"><div class="vinyl-label" style="background-image:url(\''+esc(m.cover)+'\')"></div></div></div>' +
+    '<div class="music-meta"><div class="music-t">'+esc(t('music_title'))+'</div><div class="music-by">'+esc(t('music_by'))+'</div></div>' +
     '<div class="music-row"><button type="button" class="music-btn" id="musicBtn" aria-label="'+esc(t('music_play'))+'">' +
       '<svg class="ic-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
       '<svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button>' +
