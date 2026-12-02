@@ -255,7 +255,7 @@ function renderFooter(){
     '<a class="btn solid foot-cta" href="contact.html">'+esc(t('contact_btn'))+'</a></div></div>' +
     '<ul class="links">' + shopLink() +
     P.links.map(function(l){ return '<li><a href="'+esc(l.href)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>'; }).join('') +
-    '</ul></div><div class="shell copy"><p>'+esc(t('foot_rights', NAME_EN))+'</p><p class="legal">'+esc(t('foot_legal', NAME_EN))+'</p>'+versionHTML()+'</div>';
+    '</ul></div><div class="shell copy"><p>'+esc(t('foot_rights', NAME_EN))+'</p><p class="legal">'+esc(t('foot_legal', NAME_EN))+'</p><p class="legal">'+esc(t('foot_stats'))+'</p>'+versionHTML()+'</div>';
   syncFooterLogo();
 }
 
