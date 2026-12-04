@@ -255,8 +255,39 @@ function renderFooter(){
     '<a class="btn solid foot-cta" href="contact.html">'+esc(t('contact_btn'))+'</a></div></div>' +
     '<ul class="links">' + shopLink() +
     P.links.map(function(l){ return '<li><a href="'+esc(l.href)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>'; }).join('') +
-    '</ul></div><div class="shell copy"><p>'+esc(t('foot_rights', NAME_EN))+'</p><p class="legal">'+esc(t('foot_legal', NAME_EN))+'</p><p class="legal">'+esc(t('foot_stats'))+'</p>'+versionHTML()+'</div>';
+    '</ul></div><div class="shell copy"><p>'+esc(t('foot_rights', NAME_EN))+'</p><p class="legal">'+esc(t('foot_legal', NAME_EN))+'</p><p class="legal">'+esc(t('foot_stats'))+'</p>'+snowBar()+versionHTML()+'</div>';
   syncFooterLogo();
+  bindSnow();
+}
+
+/* ================= SNOW (seasonal) =================
+   Falling snow until the date in data.js (`snow.until`). Visitors can turn it off in the footer, and it is not shown to
+   people who asked their device for less motion. The effect itself is in Claude_snow.js, which loads only while it is wanted.
+   To remove it for good, follow the list at the top of Claude_snow.js. */
+var snowWanted = true; try{ snowWanted = localStorage.getItem('snow') !== 'off'; }catch(e){}
+function snowActive(){
+  var s = S.snow; if(!s || REDUCED || page === 'transcribe') return false;
+  var end = Date.parse(s.until); return !isNaN(end) && Date.now() < end;
+}
+function snowBar(){
+  return snowActive() ? '<p class="legal"><button type="button" class="snow-btn" id="snowBtn" aria-pressed="'+(snowWanted ? 'true' : 'false')+'">'+esc(t(snowWanted ? 'snow_off' : 'snow_on'))+'</button></p>' : '';
+}
+function snowRun(){
+  if(!snowActive()) return;
+  if(!snowWanted){ if(window.SNOW) window.SNOW.stop(); return; }
+  if(window.SNOW){ window.SNOW.start(); return; }
+  var el = document.createElement('script'); el.src = 'Claude_snow.js?v=' + encodeURIComponent(S.version.number);
+  el.onload = function(){ if(snowWanted && window.SNOW) window.SNOW.start(); };
+  document.head.appendChild(el);
+}
+function bindSnow(){
+  var b = $('#snowBtn'); if(!b) return;
+  b.onclick = function(){
+    snowWanted = !snowWanted;
+    try{ localStorage.setItem('snow', snowWanted ? 'on' : 'off'); }catch(e){}
+    b.textContent = t(snowWanted ? 'snow_off' : 'snow_on'); b.setAttribute('aria-pressed', snowWanted ? 'true' : 'false');
+    snowRun();
+  };
 }
 
 /* ================= Lightbox ================= */
@@ -1123,6 +1154,7 @@ function renderAll(){
   var md = $('meta[name="description"]'); if(md) md.setAttribute('content', t('meta_desc'));
   var skip = $('.skip'); if(skip) skip.textContent = t('skip');
   renderHeader(); renderFooter(); pages[page]();
+  snowRun();
 }
 function setLang(next){
   if(next === lang) return;

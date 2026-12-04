@@ -6,8 +6,12 @@
    at 3:2, and tall photos as high as two wide photos plus the gap. caption is the short description shown under the photo in the viewer. An entry can also use src: "yourfile.jpg"
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
-  /* Site version, shown in the footer after the legal line. Every update gets a new longer code (four parts, like 1.8897.288.90; the middle numbers can be anything) and the new date. */
-  version: {number: '2.5435.9763.390722', date: '2026-12-03'},
+  /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
+  version: {number: '2.2181.4985.806209', date: '2026-12-03'},
+
+  /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
+     To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
+  snow: {until: '2027-01-01T00:00:00-08:00'},
 
   /* Opening screen of the home page: a full-screen photo with the word Welcome written over it.
      drive is the file id of the photo; pos is the part of the photo kept in view (x y). */
