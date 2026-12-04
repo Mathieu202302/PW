@@ -551,6 +551,19 @@ function writeWelcome(cv, instant){
   img.src = 'welcome-write.png';
 }
 function heroTarget(){ var s = $('#start'); return s ? Math.round(s.getBoundingClientRect().top + scrollY - $('#top').offsetHeight) : 0; }
+/* The home page is a stack of screens. On a computer there are three, each as tall as the window under the menu: Welcome,
+   "Hi, welcome to my space", and Explore; one scroll moves to the next. Phones and small windows have two: Welcome, then the page.
+   heroStops() gives the scroll position of each screen. */
+function homeWide(){ return innerWidth >= 961 && innerHeight >= 560; }
+function heroStops(){
+  var s = $('#start'); if(!s) return [0];
+  var h = $('#top').offsetHeight, at = function(el){ return Math.round(el.getBoundingClientRect().top + scrollY - h); };
+  var st = [0, at(s)], b = homeWide() && $('.band', s);
+  if(b) st.push(at(b));
+  return st;
+}
+function stopAfter(st, y){ for(var i = 0; i < st.length; i++) if(st[i] > y + 1) return st[i]; return st[st.length - 1]; }
+function stopBefore(st, y){ for(var i = st.length - 1; i >= 0; i--) if(st[i] < y - 1) return st[i]; return 0; }
 var heroBusy = false, heroTimer = 0;
 function heroGo(y){
   heroBusy = true; clearTimeout(heroTimer);
@@ -639,29 +652,32 @@ function initHero(H){
   skyFX(hero, H);
   $('.scroll-cue', hero).addEventListener('click', function(){ heroGo(heroTarget()); });
   if(heroBound) return; heroBound = true;
-  /* One scroll or swipe moves between the opening screen and the page. */
+  /* One scroll or swipe moves from one screen to the next. Below the last screen the page scrolls freely to the footer. */
   addEventListener('wheel', function(e){
     if(!$('#hero') || e.ctrlKey) return;
-    var T = heroTarget(), y = scrollY, dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    if(heroBusy){ if(y <= T + 2) e.preventDefault(); return; }
-    if(dy > 4 && y < T - 1){ e.preventDefault(); heroGo(T); }
-    else if(dy < -4 && ((y > 0 && y <= T + 1) || (y > T && y + dy < T))){ e.preventDefault(); heroGo(0); }
+    var st = heroStops(), L = st[st.length - 1], y = scrollY, dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if(heroBusy){ if(y <= L + 2) e.preventDefault(); return; }
+    if(dy > 4 && y < L - 1){ e.preventDefault(); heroGo(stopAfter(st, y)); }
+    else if(dy < -4){
+      if(y > 0 && y <= L + 1){ e.preventDefault(); heroGo(stopBefore(st, y)); }
+      else if(y > L && y + dy < L){ e.preventDefault(); heroGo(L); }
+    }
   }, {passive:false});
   var y0 = 0;
   addEventListener('touchstart', function(e){ y0 = e.touches[0].clientY; }, {passive:true});
   addEventListener('touchend', function(e){
     if(!$('#hero') || heroBusy) return;
-    var T = heroTarget(), y = scrollY, dy = y0 - e.changedTouches[0].clientY;
+    var st = heroStops(), L = st[st.length - 1], y = scrollY, dy = y0 - e.changedTouches[0].clientY;
     if(Math.abs(dy) < 30) return;
-    if(dy > 0 && y < T - 1) heroGo(T);
-    else if(dy < 0 && y > 0 && y <= T + 1) heroGo(0);
+    if(dy > 0 && y < L - 1) heroGo(stopAfter(st, y));
+    else if(dy < 0 && y > 0 && y <= L + 1) heroGo(stopBefore(st, y));
   }, {passive:true});
   addEventListener('keydown', function(e){
     if(!$('#hero') || e.altKey || e.ctrlKey || e.metaKey) return;
     var tg = e.target && e.target.tagName; if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-    var T = heroTarget(), y = scrollY;
-    if((e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) && y < T - 1 && !(tg === 'BUTTON' && e.key === ' ')){ e.preventDefault(); heroGo(T); }
-    else if((e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) && y > 0 && y <= T + 1){ e.preventDefault(); heroGo(0); }
+    var st = heroStops(), L = st[st.length - 1], y = scrollY;
+    if((e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) && y < L - 1 && !(tg === 'BUTTON' && e.key === ' ')){ e.preventDefault(); heroGo(stopAfter(st, y)); }
+    else if((e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) && y > 0 && y <= L + 1){ e.preventDefault(); heroGo(stopBefore(st, y)); }
   });
 }
 
