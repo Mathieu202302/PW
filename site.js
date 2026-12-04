@@ -959,10 +959,15 @@ function renderCareer(){
    The audio object lives outside the page, so the music keeps playing when the language is switched. ---- */
 var moonAudio = null;
 function clock(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-function musicCard(){
-  var m = S.music; if(!m) return '';
+/* The credit the music's license asks for. It is shown at the bottom of the About me page, not inside the player. */
+function musicCredit(){
+  if(!S.music) return '';
   var site = '<a href="https://www.classicals.de" target="_blank" rel="noopener noreferrer">Classicals.de</a>',
       lic = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>';
+  return '<div class="music-credit">'+t('music_credit', site, lic)+'</div>';
+}
+function musicCard(){
+  var m = S.music; if(!m) return '';
   return '<div class="music" id="music" role="group" aria-label="'+esc(t('music_title'))+'">' +
     '<div class="vinyl" role="img" aria-label="'+esc(t('music_cover_alt'))+'"><div class="vinyl-disc"><div class="vinyl-label" style="background-image:url(\''+esc(m.cover)+'\')"></div></div></div>' +
     '<div class="music-meta"><div class="music-t">'+esc(t('music_title'))+'</div><div class="music-by">'+esc(t('music_by'))+'</div></div>' +
@@ -971,8 +976,7 @@ function musicCard(){
       '<svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button>' +
       '<input class="music-bar" id="musicBar" type="range" min="0" max="'+m.seconds+'" step="1" value="0" aria-label="'+esc(t('music_seek'))+'">' +
       '<span class="music-time"><span id="musicNow">0:00</span> / <span id="musicLen">'+clock(m.seconds)+'</span></span></div>' +
-    '<div class="music-msg" id="musicMsg" role="alert"></div>' +
-    '<div class="music-credit">'+t('music_credit', site, lic)+'</div></div>';
+    '<div class="music-msg" id="musicMsg" role="alert"></div></div>';
 }
 function bindMusic(){
   var m = S.music, card = $('#music'); if(!m || !card) return;
@@ -1020,7 +1024,7 @@ function renderAbout(){
     '<dl class="facts"><div><dt>'+esc(t('f_grew'))+'</dt><dd>'+esc(t('v_grew'))+'</dd></div><div><dt>'+esc(t('f_lives'))+'</dt><dd>'+esc(L(P.location))+'</dd></div>' +
     '<div><dt>'+esc(t('f_study'))+'</dt><dd>'+esc(t('v_study'))+'</dd></div><div><dt>'+esc(t('f_grad'))+'</dt><dd>'+esc(t('v_grad'))+'</dd></div>' +
     '<div><dt>'+esc(t('f_into'))+'</dt><dd>'+esc(t('v_into'))+'</dd></div></dl>' +
-    '<div class="about-links"><a class="btn solid" href="photography.html">'+esc(t('about_btn1'))+'</a><a class="btn line" href="collections.html">'+esc(t('about_btn2'))+'</a></div>' +
+    '<div class="about-links"><a class="btn solid" href="photography.html">'+esc(t('about_btn1'))+'</a><a class="btn line" href="collections.html">'+esc(t('about_btn2'))+'</a></div>' + musicCredit() +
   '</div></div></div>';
   bindMusic();
   bindAboutBg();

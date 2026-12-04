@@ -347,7 +347,7 @@ body[data-page="about"] .foot{position:relative;background:var(--paper)}
 .facts dd{font:500 1.1rem/1.4 var(--display)}
 .about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 /* the music card on the About me page */
-.music{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-areas:"cover meta" "cover row" "credit credit";gap:8px 20px;align-items:center;max-width:620px;margin:6px 0 1.6em;padding:16px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2)}
+.music{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-areas:"cover meta" "cover row";gap:8px 20px;align-items:center;max-width:620px;margin:6px 0 1.6em;padding:16px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2)}
 /* the record: the grooves turn while the music plays, the shine on top stays still, and the album picture is the label in the middle */
 .vinyl{grid-area:cover;position:relative;width:132px;height:132px;border-radius:50%;box-shadow:0 14px 28px -14px rgba(6,9,10,.65)}
 .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.2) 14%,transparent 22% 58%,rgba(255,255,255,.16) 64%,transparent 72%)}
@@ -370,11 +370,11 @@ body[data-page="about"] .foot{position:relative;background:var(--paper)}
 .music-time{flex:none;font:500 .8rem var(--mono);color:var(--graphite);white-space:nowrap}
 .music-msg{grid-column:1/-1;font:600 .85rem var(--display);color:var(--err)}
 .music-msg:empty{display:none}
-.music-credit{grid-area:credit;font:400 .8rem/1.5 var(--display);color:var(--graphite);margin-top:6px}
+.music-credit{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);font:400 .82rem/1.55 var(--display);color:var(--graphite);max-width:62ch}
 .music-credit a{color:inherit;text-decoration:underline}
 .music-credit a:hover{color:var(--teal)}
 @media (max-width:520px){
-  .music{grid-template-columns:88px minmax(0,1fr);grid-template-areas:"cover meta" "row row" "credit credit";padding:14px;gap:10px 14px}
+  .music{grid-template-columns:88px minmax(0,1fr);grid-template-areas:"cover meta" "row row";padding:14px;gap:10px 14px}
   .vinyl{width:88px;height:88px}
   .music-meta{align-self:center}
 }
