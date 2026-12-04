@@ -14,6 +14,8 @@
   --film-text:#A7B2B5;
   --amber:#F0B429;
   --top-bg:rgba(233,237,236,.94);
+  --glass:rgba(233,237,236,.8);
+  --glass-line:rgba(255,255,255,.55);
   --on-teal:#fff;
   --err:#9A2F1F;
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
@@ -32,6 +34,8 @@
   --film:#06090A;
   --film-2:#0F1619;
   --top-bg:rgba(14,19,21,.92);
+  --glass:rgba(14,19,21,.74);
+  --glass-line:rgba(255,255,255,.1);
   --on-teal:#061012;
   --err:#F29B8C;
   color-scheme:dark;
@@ -312,9 +316,30 @@ h1:focus{outline:none}
 @media (max-width:860px){.groups{grid-template-columns:1fr;gap:28px}}
 
 /* ---------- about ---------- */
-.wide{margin:0 0 56px;border-radius:6px;overflow:hidden;position:relative;aspect-ratio:21/9;background:#000;box-shadow:0 28px 50px -28px rgba(6,9,10,.5)}
-.wide img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.about-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:48px;padding-bottom:72px}
+.about-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:48px}
+/* The About me page: the photo is a dimmed, faded background, and the content floats on it in frosted panels. */
+.about-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--paper)}
+.about-bg-pic{position:absolute;left:0;top:0;width:100%;height:133%;will-change:transform}
+.about-bg-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 50%;filter:brightness(.82) saturate(.9)}
+.about-bg::after{content:"";position:absolute;inset:0;background:var(--paper);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.3),rgba(0,0,0,.52) 55%,rgba(0,0,0,.88));mask-image:linear-gradient(to bottom,rgba(0,0,0,.3),rgba(0,0,0,.52) 55%,rgba(0,0,0,.88))}
+.float{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);box-shadow:0 34px 70px -34px rgba(6,9,10,.65),0 8px 22px -12px rgba(6,9,10,.3)}
+.about-top{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:700px;padding:48px 0 24px}
+.about-head{padding:8px 40px 34px}
+.about-head .page-head{padding:34px 0 0}
+.about-float .about-grid{grid-template-columns:minmax(0,1fr);gap:16px;max-width:700px;padding:40px 44px 44px;margin-bottom:72px}
+.about-float .music{max-width:none;margin:0;padding:22px;background:var(--glass);border-color:var(--glass-line);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);box-shadow:0 34px 70px -34px rgba(6,9,10,.65),0 8px 22px -12px rgba(6,9,10,.3);border-radius:14px}
+body[data-page="about"] main{position:relative;z-index:0}
+body[data-page="about"] .foot{position:relative;background:var(--paper)}
+@media (max-width:960px){
+  .about-top{gap:22px;padding:36px 0 22px}
+  .about-head{padding:4px 28px 26px}
+  .about-float .about-grid{padding:30px 28px 34px}
+}
+@media (max-width:520px){
+  .about-head{padding:2px 20px 22px}
+  .about-float .about-grid{padding:26px 20px 28px;margin-bottom:48px}
+  .about-float .music{padding:16px}
+}
 .about-text p{max-width:58ch;margin-bottom:1.1em}
 .about-text p:first-child{font-size:1.4rem;line-height:1.5;max-width:40ch}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;margin-top:36px;max-width:680px}
@@ -355,7 +380,6 @@ h1:focus{outline:none}
 }
 @media (max-width:860px){
   .about-grid{grid-template-columns:1fr;gap:20px}
-  .wide{aspect-ratio:4/3;margin-bottom:36px}
   .facts{grid-template-columns:1fr 1fr;gap:18px 20px}
 }
 
