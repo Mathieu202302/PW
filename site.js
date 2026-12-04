@@ -1084,7 +1084,21 @@ var aboutBgOff = null;
 function bindAboutBg(){
   if(aboutBgOff){ aboutBgOff(); aboutBgOff = null; }
   var bg = $('.about-bg'), pic = bg && bg.firstElementChild;
-  if(!bg || !pic || REDUCED) return;
+  if(!bg || !pic) return;
+  // Wide screens: put the face just right of the text cards (never behind them); it may run off the edge.
+  var img = pic.querySelector('img');
+  function aim(){
+    if(!img) return;
+    var W = bg.clientWidth;
+    if(W < 961){ img.style.objectPosition = ''; return; }
+    var Wi = Math.max(W, pic.offsetHeight * 1920 / 1080);
+    var cardsRight = Math.max(0, (W - 1240) / 2) + 24 + 700;
+    var L = Math.min(0, Math.max(W - Wi, cardsRight + 170 - 0.62 * Wi));
+    img.style.objectPosition = L.toFixed(0) + 'px 50%';
+  }
+  aim(); window.addEventListener('resize', aim);
+  var offAim = function(){ window.removeEventListener('resize', aim); };
+  if(REDUCED){ aboutBgOff = offAim; return; }
   var busy = false;
   function place(){
     busy = false;
@@ -1094,7 +1108,7 @@ function bindAboutBg(){
   }
   function ask(){ if(!busy){ busy = true; requestAnimationFrame(place); } }
   window.addEventListener('scroll', ask, {passive:true}); window.addEventListener('resize', ask);
-  aboutBgOff = function(){ window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); };
+  aboutBgOff = function(){ window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); offAim(); };
   place();
 }
 
