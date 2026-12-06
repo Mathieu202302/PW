@@ -840,7 +840,7 @@ var BANNER_ICONS = {
   brick: ['Claude_icon_brick.png', 400, 309],
   car: ['Claude_icon_car.png', 640, 149]
 };
-function bannerImg(c){ return '<img src="'+esc(c.banner.img)+'" alt="" width="1774" height="887">'; }
+function bannerImg(c){ return '<img src="'+esc(c.banner.img)+'" alt="" width="1600" height="800">'; }
 function bannerText(c, title){
   var b = c.banner, ic = BANNER_ICONS[b.icon];
   return '<img class="banner-icon i-'+b.icon+'" src="'+ic[0]+'" alt="" width="'+ic[1]+'" height="'+ic[2]+'">' +

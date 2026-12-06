@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.5788.2189.993544', date: '2026-12-06'},
+  version: {number: '2.7936.4547.641780', date: '2026-12-06'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -402,7 +402,7 @@ window.SITE = {
 
   /* Collections: each has items. Items without src show generated placeholder art (kind: bricks or car). */
   collections: [
-    {id: 'lego', cover: 'l13', banner: {img: 'Claude_banner_lego.jpg', icon: 'brick', accent: '#f5c518', crop: '50% 83%'}, name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
+    {id: 'lego', cover: 'l13', banner: {img: 'Claude_collection_banner_lego.jpg', icon: 'brick', accent: '#f5c518', crop: '50% 83%'}, name: {en: 'LEGO', zh: '樂高'}, blurb: {en: 'My displays and sets', zh: '我的展示作品與套組'},
      /* My LEGO shop, shown below this collection's photos. The block stays hidden if url is empty. */
      shop: {url: 'https://mall.iopenmall.tw/020343/', title: {en: 'My LEGO shop', zh: '我的樂高商店'}, text: {en: 'Come take a look at my online shop in Taiwan!', zh: '歡迎來逛逛我在台灣的線上商店！'}},
      items: [
@@ -459,7 +459,7 @@ window.SITE = {
         meta: {en: 'LEGO Icons 10300', zh: '樂高 Icons 10300'},
         caption: {en: 'The DeLorean, parked in front of Van Gogh\'s Starry Night (LEGO Ideas 21333).', zh: '停在梵谷《星夜》前的 DeLorean（《星夜》為 LEGO Ideas 21333）。'}}
      ]},
-    {id: 'model-car', cover: 'm25', banner: {img: 'Claude_banner_model_car.jpg', icon: 'car', accent: '#e0202a', crop: '50% 38%'}, land: 1, alpha: 1, name: {en: 'Model car', zh: '模型車'}, blurb: {en: '1/18 high-end model cars.', zh: '歡迎光臨馬修車庫！1/18 頂級品牌精品模型車。'},
+    {id: 'model-car', cover: 'm25', banner: {img: 'Claude_collection_banner_model_car.jpg', icon: 'car', accent: '#e0202a', crop: '50% 78%'}, land: 1, alpha: 1, name: {en: 'Model car', zh: '模型車'}, blurb: {en: '1/18 high-end model cars.', zh: '歡迎光臨馬修車庫！1/18 頂級品牌精品模型車。'},
      /* Shown at the top of this collection. id is the part after v= in the video link. */
      youtube: {id: 'gVmvFTwi5FQ', url: 'https://www.youtube.com/watch?v=gVmvFTwi5FQ',
                 channel: {id: 'UCHVu2xEPzSEkvoMBQZ6G0EQ', name: 'Matthew 馬修王'}},
