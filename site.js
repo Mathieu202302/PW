@@ -700,7 +700,7 @@ function renderHome(){
     '<a class="ex photo" href="photography.html"><img src="'+srcOf(photo, 1200)+'" alt="" referrerpolicy="no-referrer"><h3>'+esc(t('ex_photo_h'))+'</h3><p>'+esc(t('ex_photo_p'))+'</p></a>' +
     '<a class="ex coll" href="collections.html"><img src="Claude_home_collections.jpg" alt="" width="1600" height="1066"><h3>'+esc(t('collections'))+'</h3><p>'+esc(t('ex_coll_p'))+'</p></a>' +
     '<a class="ex career" href="career.html"><img src="Claude_career_card.jpg" alt="" width="1400" height="1050"><div class="ann">'+esc(t('ann_career'))+'</div><div><h3>'+esc(t('career'))+'</h3><p>'+esc(t('ex_career_p'))+'</p></div></a>' +
-    '<a class="ex" href="about.html"><img src="matthew-wide.jpg" alt="" style="object-position:62% 40%"><h3>'+esc(t('about'))+'</h3><p>'+esc(t('ex_about_p'))+'</p></a>' +
+    '<a class="ex" href="about.html"><img src="Claude_about_photo.jpg" alt="" style="object-position:62% 40%"><h3>'+esc(t('about'))+'</h3><p>'+esc(t('ex_about_p'))+'</p></a>' +
   '</div></div></section></div>';
   if(H) initHero(H);
   function clock(){
@@ -1064,7 +1064,7 @@ function bindMusic(){
 
 /* ---- About ---- */
 function renderAbout(){
-  main.innerHTML = '<div class="about-bg" aria-hidden="true"><div class="about-bg-pic"><img src="matthew-wide.jpg" width="1920" height="1080" alt=""></div></div>' +
+  main.innerHTML = '<div class="about-bg" aria-hidden="true"><div class="about-bg-pic"><img src="Claude_about_photo.jpg" width="1620" height="1080" alt=""></div></div>' +
   '<div class="shell about-float"><div class="about-top"><div class="float about-head">' + pageHead(t('about_h'), t('about_p')) + '</div>' + musicCard() + '</div>' +
   '<div class="float about-grid"><div><h2 class="display" style="font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1">'+esc(t('about_hi'))+'</h2></div><div class="about-text">' +
     '<p>'+esc(t('about_p1'))+'</p><p>'+esc(t('about_p2'))+'</p><p>'+esc(t('about_p2b'))+'</p>' + roleList() +
@@ -1091,7 +1091,7 @@ function bindAboutBg(){
     if(!img) return;
     var W = bg.clientWidth;
     if(W < 961){ img.style.objectPosition = ''; return; }
-    var Wi = Math.max(W, pic.offsetHeight * 1920 / 1080);
+    var Wi = Math.max(W, pic.offsetHeight * 1620 / 1080);
     var cardsRight = Math.max(0, (W - 1240) / 2) + 24 + 700;
     var L = Math.min(0, Math.max(W - Wi, cardsRight + 170 - 0.62 * Wi));
     img.style.objectPosition = L.toFixed(0) + 'px 50%';
