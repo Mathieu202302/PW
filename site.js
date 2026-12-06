@@ -1064,7 +1064,8 @@ function bindMusic(){
 
 /* ---- About ---- */
 function renderAbout(){
-  main.innerHTML = '<div class="shell about-float"><div class="about-top"><div class="float about-head">' + pageHead(t('about_h'), t('about_p')) + '</div>' + musicCard() + '</div>' +
+  main.innerHTML = '<div class="about-bg" aria-hidden="true"><div class="about-bg-pic"><img src="Claude_about_bg.jpg" width="1300" height="1733" alt=""></div></div>' +
+  '<div class="shell about-float"><div class="about-top"><div class="float about-head">' + pageHead(t('about_h'), t('about_p')) + '</div>' + musicCard() + '</div>' +
   '<div class="float about-grid"><div><h2 class="display" style="font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1">'+esc(t('about_hi'))+'</h2></div><div class="about-text">' +
     '<p>'+esc(t('about_p1'))+'</p><p>'+esc(t('about_p2'))+'</p><p>'+esc(t('about_p2b'))+'</p>' + roleList() +
     '<dl class="facts"><div><dt>'+esc(t('f_grew'))+'</dt><dd>'+esc(t('v_grew'))+'</dd></div><div><dt>'+esc(t('f_lives'))+'</dt><dd>'+esc(L(P.location))+'</dd></div>' +
@@ -1073,7 +1074,28 @@ function renderAbout(){
     '<div class="about-links"><a class="btn solid" href="photography.html">'+esc(t('about_btn1'))+'</a><a class="btn line" href="collections.html">'+esc(t('about_btn2'))+'</a></div>' + musicCredit() +
   '</div></div></div>';
   bindMusic();
+  bindAboutBg();
   onHash(null);
+}
+
+/* The photo behind the About me page moves slower than the page: across the whole page it only drifts by the extra height
+   it has (a third of the screen), so the text cards and the photo move at different speeds. */
+var aboutBgOff = null;
+function bindAboutBg(){
+  if(aboutBgOff){ aboutBgOff(); aboutBgOff = null; }
+  var bg = $('.about-bg'), pic = bg && bg.firstElementChild;
+  if(!bg || !pic || REDUCED) return;
+  var busy = false;
+  function place(){
+    busy = false;
+    var room = document.documentElement.scrollHeight - window.innerHeight, spare = pic.offsetHeight - bg.clientHeight;
+    var p = room > 0 ? Math.min(1, Math.max(0, (window.pageYOffset || 0) / room)) : 0;
+    pic.style.transform = 'translate3d(0,' + (-p * spare).toFixed(1) + 'px,0)';
+  }
+  function ask(){ if(!busy){ busy = true; requestAnimationFrame(place); } }
+  window.addEventListener('scroll', ask, {passive:true}); window.addEventListener('resize', ask);
+  aboutBgOff = function(){ window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); };
+  place();
 }
 
 /* ---- Contact ---- */
