@@ -180,6 +180,8 @@ h1:focus{outline:none}
 .ex.photo{grid-column:1/3;grid-row:1/3}
 .ex.coll{grid-column:3/5}
 .ex.coll img{object-position:50% 54%}
+.ex.coll img{filter:brightness(1.4) contrast(1.06) saturate(1.08)}
+.ex.coll::after{background:linear-gradient(to top,rgba(6,9,10,.62),rgba(6,9,10,0) 48%)}
 .ex.career{justify-content:space-between}
 .ex.career img{object-position:50% 50%}
 .ex.career::after{background:linear-gradient(to bottom,rgba(6,9,10,.62),rgba(6,9,10,.08) 38%,rgba(6,9,10,.08) 48%,rgba(6,9,10,.8))}
