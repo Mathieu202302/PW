@@ -867,7 +867,7 @@ function renderCollections(){
   function hay(c, it){
     if(it._hs) return it._hs;
     var cl = (c.filter || []).filter(function(x){ return x.id === it.cat; })[0];
-    var parts = [it.title && it.title.en, it.title && it.title.zh, it.meta && it.meta.en, it.meta && it.meta.zh, it.caption && it.caption.en, it.caption && it.caption.zh, it.tags, cl && cl.name.en, cl && cl.name.zh];
+    var parts = [it.title && it.title.en, it.title && it.title.zh, it.meta && it.meta.en, it.meta && it.meta.zh, it.caption && it.caption.en, it.caption && it.caption.zh, it.year, it.tags, cl && cl.name.en, cl && cl.name.zh];
     return (it._hs = parts.join(' ').toLowerCase());
   }
   function visibleItems(c){
@@ -883,7 +883,7 @@ function renderCollections(){
   }
   function filterBar(c){
     var st = fstate(c);
-    return '<div class="coll-filter" data-c="'+c.id+'"><label class="cf-search"><span class="cf-lbl">'+esc(t('filter_aria'))+'</span>' +
+    return '<div class="coll-filter" data-c="'+c.id+'"><label class="cf-search"><span class="cf-lbl">'+esc(t('filter_aria'))+'</span><svg class="cf-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input type="search" class="cf-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('filter_ph'))+'" value="'+esc(st.q)+'"></label>' +
       '<label class="cf-pick"><span class="cf-lbl">'+esc(t('filter_cats'))+'</span><select class="cf-cat">' +
       [{id:'all', name:{en:t('filter_all'), zh:t('filter_all')}}].concat(c.filter).map(function(x){
@@ -892,11 +892,11 @@ function renderCollections(){
   }
   function bodyOf(c){
     var vis = visibleItems(c);
-    lists[c.id] = vis.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta)}; });
+    lists[c.id] = vis.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta) + (it.year ? ' · ' + it.year : '')}; });
     function tileHTML(it, i, noMeta){
       return '<button type="button" class="tile'+(it.wm ? ' wmd' : '')+''+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="'+esc(t('open_item', L(it.title)))+'">' +
         '<img src="'+srcOf(it, 800)+'" alt="'+esc(it.caption ? L(it.caption) : L(it.title))+'" loading="lazy" referrerpolicy="no-referrer">' +
-        '<span class="cap"><b>'+esc(L(it.title))+'</b>'+(noMeta ? '' : '<span>'+esc(L(it.meta))+'</span>')+'</span>' + (hasImg(it) ? '' : '<span class="ph">'+esc(t('placeholder'))+'</span>') + '</button>';
+        '<span class="cap"><b>'+esc(L(it.title))+'</b>'+(noMeta ? '' : '<span>'+esc(L(it.meta))+(it.year ? ' <i class="yr">'+it.year+'</i>' : '')+'</span>')+'</span>' + (hasImg(it) ? '' : '<span class="ph">'+esc(t('placeholder'))+'</span>') + '</button>';
     }
     if(c.filter && !vis.length) return '<p class="cf-none">'+esc(t('filter_none', fstate(c).q))+'</p>';
     var body;

@@ -863,7 +863,7 @@ span.beta,.album-cap b span.beta{display:inline-block;vertical-align:middle;marg
 
 /* Collection search and category menu */
 .coll-filter{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px}
-.cf-search{display:block;flex:1 1 320px;max-width:520px}
+.cf-search{position:relative;display:block;flex:1 1 320px;max-width:520px}
 .cf-pick{display:block;flex:0 1 210px;min-width:170px;position:relative}
 .cf-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cf-q,.cf-cat{width:100%;box-sizing:border-box;font:500 1rem var(--display);color:inherit;background:transparent;border:1px solid var(--rule);border-radius:999px;padding:11px 18px;-webkit-appearance:none;appearance:none}
@@ -874,3 +874,8 @@ span.beta,.album-cap b span.beta{display:inline-block;vertical-align:middle;marg
 .cf-q:focus,.cf-cat:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
 .cf-none{margin:28px 0 48px;opacity:.7}
 @media (max-width:600px){.cf-search,.cf-pick{flex:1 1 100%;max-width:none}}
+
+.cf-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none}
+.cf-search .cf-q{padding-left:44px}
+.cf-q::-webkit-search-decoration,.cf-q::-webkit-search-results-button,.cf-q::-webkit-search-results-decoration{-webkit-appearance:none;display:none}
+.yr{display:inline-block;font-style:normal;font-weight:600;font-size:.82em;line-height:1;padding:2px 7px;margin-left:4px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.75);border-radius:999px;vertical-align:1px;white-space:nowrap}
