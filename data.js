@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.7001.4124.914302', date: '2026-12-06'},
+  version: {number: '2.5500.1458.388346', date: '2026-12-06'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -36,7 +36,7 @@ window.SITE = {
 
   /* Google Drive sync. url is the web address of the Apps Script that lists the album folders (see Claude_drive_sync.gs).
      Leave it empty to turn the sync off. */
-  sync: {url: 'https://script.google.com/macros/s/AKfycbxohk4lyXhFX1k34P1hCR0_dncOvm_JCShaBkjey_sd2CYybwYQu6krCKnuIJEVvEHrwQ/exec'},
+  sync: {url: 'https://script.google.com/macros/s/AKfycbxohk4lyXhFX1k34P1hCR0_dncOvm_JCShaBkjey_sd2CYybwYQu6krCKnuIJEVvEHrwQ/exec', skip: ['1sjmdcWGyQEI9MQCzeVDc0feQMIq1vSGK']},
 
   /* Contact form. Messages are forwarded to your inbox by FormSubmit (formsubmit.co).
      formId is the random string FormSubmit gave you after you activated the form. It stands in for your email
@@ -454,7 +454,7 @@ window.SITE = {
         title: {en: 'Space Rides', zh: '太空遊樂乘坐'},
         meta: {en: 'LEGO Ideas 40335 (Space Rocket Ride)', zh: '樂高 Ideas 40335（太空火箭乘騎）'},
         caption: {en: 'A rocket and a spaceship, like the coin rides outside a store.', zh: '一艘火箭和一艘太空船，像商店門口的投幣式搖搖車。'}},
-       {id: 'l13', drive: '1sjmdcWGyQEI9MQCzeVDc0feQMIq1vSGK', keep: 1, wm: 1, w: 4032, h: 2688,
+       {id: 'l13', drive: '16ePes8HbEsxzN58U1_GOdJJOfUwiJszT', orig: '1fu1J6D3y1txOyyaMRBjbv_3RkgaOfPlr', keep: 1, wm: 1, w: 4032, h: 2790,
         title: {en: 'Time Machine', zh: '時光機'},
         meta: {en: 'LEGO Icons 10300', zh: '樂高 Icons 10300'},
         caption: {en: 'The DeLorean, parked in front of Van Gogh\'s Starry Night (LEGO Ideas 21333).', zh: '停在梵谷《星夜》前的 DeLorean（《星夜》為 LEGO Ideas 21333）。'}},

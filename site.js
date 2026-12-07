@@ -1266,8 +1266,9 @@ function mergeGroup(base, feed, album, albums, label){
 function applyFeed(feed){
   if(!feed || !feed.items || !feed.items.length) return;
   var photo = [], life = [], lego = [];
+  var skip = (S.sync && S.sync.skip) || [];            /* Drive files kept out of the site on purpose */
   feed.items.forEach(function(f){
-    var p = String(f.f || '').split(':'); if(!f.id) return;
+    var p = String(f.f || '').split(':'); if(!f.id || skip.indexOf(f.id) > -1) return;
     var o = {id: f.id, n: f.name || f.n, t: f.t ? (typeof f.t === 'number' ? f.t : Date.parse(f.t)) : 0, w: f.w, h: f.h, a: p[1]};
     if(p[0] === 'photo') photo.push(o); else if(p[0] === 'life') life.push(o); else if(p[0] === 'coll' && p[1] === 'lego') lego.push(o);
   });
