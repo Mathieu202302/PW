@@ -1126,7 +1126,7 @@ function bindMusic(){
 /* ---- About ---- */
 function renderAbout(){
   main.innerHTML = '<div class="about-bg" aria-hidden="true"><div class="about-bg-pic"><img src="Claude_about_bg.jpg" width="1300" height="1733" alt=""></div></div>' +
-  '<div class="shell about-float"><div class="about-top"><div class="float about-head">' + pageHead(t('about_h'), t('about_p')) + '</div>' + musicCard() + '</div>' +
+  '<div class="shell about-float"><div class="about-top"><div class="float about-head">' + pageHead(t('about_h')) + '</div>' + musicCard() + '</div>' +
   '<div class="float about-grid"><div><h2 class="display" style="font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1">'+esc(t('about_hi'))+'</h2></div><div class="about-text">' +
     '<p>'+esc(t('about_p1'))+'</p><p>'+esc(t('about_p2'))+'</p><p>'+esc(t('about_p2b'))+'</p>' + roleList() +
     '<dl class="facts"><div><dt>'+esc(t('f_grew'))+'</dt><dd>'+esc(t('v_grew'))+'</dd></div><div><dt>'+esc(t('f_lives'))+'</dt><dd>'+esc(L(P.location))+'</dd></div>' +
