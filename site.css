@@ -861,11 +861,16 @@ body[data-page="transcribe"] .page-head{padding:40px 0 14px}
 /* Beta label beside a tool's name (the longer selector keeps the card caption's text style off it) */
 span.beta,.album-cap b span.beta{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 7px;border-radius:999px;background:#F0B429;color:#121618;font:700 .68rem/1.35 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 
-/* Collection search and categories */
-.coll-filter{display:flex;flex-direction:column;gap:12px;margin:0 0 22px}
-.cf-search{display:block;max-width:520px}
+/* Collection search and category menu */
+.coll-filter{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px}
+.cf-search{display:block;flex:1 1 320px;max-width:520px}
+.cf-pick{display:block;flex:0 1 210px;min-width:170px;position:relative}
 .cf-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cf-q{width:100%;box-sizing:border-box;font:500 1rem var(--display);color:inherit;background:transparent;border:1px solid var(--rule);border-radius:999px;padding:11px 18px;-webkit-appearance:none;appearance:none}
+.cf-q,.cf-cat{width:100%;box-sizing:border-box;font:500 1rem var(--display);color:inherit;background:transparent;border:1px solid var(--rule);border-radius:999px;padding:11px 18px;-webkit-appearance:none;appearance:none}
+.cf-cat{padding-right:42px;cursor:pointer}
+.cf-pick::after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none;opacity:.7}
+.cf-cat option{color:#111;background:#fff}
 .cf-q::placeholder{color:inherit;opacity:.55}
-.cf-q:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
+.cf-q:focus,.cf-cat:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
 .cf-none{margin:28px 0 48px;opacity:.7}
+@media (max-width:600px){.cf-search,.cf-pick{flex:1 1 100%;max-width:none}}

@@ -861,13 +861,13 @@ function renderCollections(){
   main.innerHTML = '<div class="shell">' + pageHead(t('coll_h')) +
     '<nav class="chips" id="chips" aria-label="'+esc(t('colls_aria'))+'"></nav><p class="count" id="count" aria-live="polite"></p><div class="albums two" id="collcards"></div><div id="colls"></div><div style="height:48px"></div></div>';
   var lists = {}, prevH = null;
-  /* Search and categories (collections with a "filter" list in data.js, e.g. LEGO): each item has a "cat"; the search matches names, set numbers and captions. */
+  /* Search and categories (collections with a "filter" list in data.js, e.g. LEGO): each item has a "cat"; the search matches names, set numbers, captions and the hidden tags. */
   var filt = {}, shownItems = {};
   function fstate(c){ return filt[c.id] || (filt[c.id] = {q:'', cat:'all'}); }
   function hay(c, it){
     if(it._hs) return it._hs;
     var cl = (c.filter || []).filter(function(x){ return x.id === it.cat; })[0];
-    var parts = [it.title && it.title.en, it.title && it.title.zh, it.meta && it.meta.en, it.meta && it.meta.zh, it.caption && it.caption.en, it.caption && it.caption.zh, cl && cl.name.en, cl && cl.name.zh];
+    var parts = [it.title && it.title.en, it.title && it.title.zh, it.meta && it.meta.en, it.meta && it.meta.zh, it.caption && it.caption.en, it.caption && it.caption.zh, it.tags, cl && cl.name.en, cl && cl.name.zh];
     return (it._hs = parts.join(' ').toLowerCase());
   }
   function visibleItems(c){
@@ -885,10 +885,10 @@ function renderCollections(){
     var st = fstate(c);
     return '<div class="coll-filter" data-c="'+c.id+'"><label class="cf-search"><span class="cf-lbl">'+esc(t('filter_aria'))+'</span>' +
       '<input type="search" class="cf-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('filter_ph'))+'" value="'+esc(st.q)+'"></label>' +
-      '<div class="chips cf-chips" role="group" aria-label="'+esc(t('filter_cats'))+'">' +
-      [{id:'all', name:{en:t('all'), zh:t('all')}}].concat(c.filter).map(function(x){
-        return '<button type="button" class="chip cf-chip" data-cat="'+x.id+'" aria-pressed="'+(st.cat === x.id)+'">'+esc(L(x.name))+'</button>';
-      }).join('') + '</div></div>';
+      '<label class="cf-pick"><span class="cf-lbl">'+esc(t('filter_cats'))+'</span><select class="cf-cat">' +
+      [{id:'all', name:{en:t('filter_all'), zh:t('filter_all')}}].concat(c.filter).map(function(x){
+        return '<option value="'+x.id+'"'+(st.cat === x.id ? ' selected' : '')+'>'+esc(L(x.name))+'</option>';
+      }).join('') + '</select></label></div>';
   }
   function bodyOf(c){
     var vis = visibleItems(c);
@@ -993,12 +993,10 @@ function renderCollections(){
     var id = q.closest('.coll-filter').getAttribute('data-c'), c = S.collections.filter(function(x){ return x.id === id; })[0];
     fstate(c).q = q.value; refreshBody(id);
   });
-  $('#colls').addEventListener('click', function(ev){
-    var b = ev.target.closest('.cf-chip'); if(!b) return;
-    var bar = b.closest('.coll-filter'), id = bar.getAttribute('data-c'), c = S.collections.filter(function(x){ return x.id === id; })[0];
-    fstate(c).cat = b.getAttribute('data-cat');
-    Array.prototype.forEach.call(bar.querySelectorAll('.cf-chip'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    refreshBody(id);
+  $('#colls').addEventListener('change', function(ev){
+    var sel = ev.target.closest && ev.target.closest('.cf-cat'); if(!sel) return;
+    var id = sel.closest('.coll-filter').getAttribute('data-c'), c = S.collections.filter(function(x){ return x.id === id; })[0];
+    fstate(c).cat = sel.value; refreshBody(id);
   });
   $('#colls').addEventListener('error', function(e){ if(e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
   $('#colls').addEventListener('click', function(e){
