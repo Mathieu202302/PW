@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.6301.5800.559327', date: '2026-12-06'},
+  version: {number: '2.7001.4124.914302', date: '2026-12-06'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -490,10 +490,6 @@ window.SITE = {
         title: {en: 'Bullseye', zh: '紅心'},
         meta: {en: 'Toy Story', zh: '玩具總動員'},
         caption: {en: 'Woody\'s loyal horse, mid-gallop.', zh: '胡迪的忠實夥伴，正在奔馳。'}},
-       {id: 'l22', drive: '1nAswFm2STdpxUyNIy6uIw6xPoF31KdWg', orig: '1fu1J6D3y1txOyyaMRBjbv_3RkgaOfPlr', keep: 1, wm: 1, w: 4032, h: 2790,
-        title: {en: 'Time Machine, Another Angle', zh: '時光機・另一個角度'},
-        meta: {en: 'LEGO Icons 10300', zh: '樂高 Icons 10300'},
-        caption: {en: 'The DeLorean again, from a lower angle in front of Starry Night.', zh: 'DeLorean 在《星夜》前的另一個視角。'}},
        {id: 'l23', drive: '1j-jev_oKf6D8HG2z_pzlWUpPIkQVuog3', orig: '1rAvF7DNa4Vn0SfwnKH8eGdzGDDzq70TJ', keep: 1, wm: 1, w: 2891, h: 3855,
         title: {en: 'BrickHeadz Pluto', zh: 'BrickHeadz 布魯托'},
         meta: {en: 'LEGO BrickHeadz 40378', zh: '樂高 BrickHeadz 40378'},
