@@ -892,7 +892,7 @@ function renderCollections(){
   }
   function bodyOf(c){
     var vis = visibleItems(c);
-    lists[c.id] = vis.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta) + (it.year ? ' · ' + it.year : '')}; });
+    lists[c.id] = vis.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:(c.id === 'lego' ? '' : L(c.name) + (lang === 'zh' ? '，' : ', ')) + L(it.meta) + (it.year ? ' · ' + it.year : '')}; });
     function tileHTML(it, i, noMeta){
       return '<button type="button" class="tile'+(it.wm ? ' wmd' : '')+''+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="'+esc(t('open_item', L(it.title)))+'">' +
         '<img src="'+srcOf(it, 800)+'" alt="'+esc(it.caption ? L(it.caption) : L(it.title))+'" loading="lazy" referrerpolicy="no-referrer">' +
