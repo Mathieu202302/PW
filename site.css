@@ -252,7 +252,8 @@ h1:focus{outline:none}
 .coll-sec+.coll-sec{border-top:1px solid var(--rule);padding-top:40px;margin-top:16px}
 .coll-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
 .coll-head h2{font:800 clamp(2rem,4.2vw,2.7rem)/1.1 var(--display);font-stretch:112%;letter-spacing:-.02em}
-.coll-head+.coll-count+.yt,.page-banner+.coll-count+.yt{border-top:0;padding-top:0}
+.coll-head+.yt,.page-banner+.yt{border-top:0;padding-top:0}
+.yt+.coll-count{margin:-18px 0 22px}
 .coll-head p{color:var(--graphite);font-size:1.05rem;max-width:none}
 
 /* ---------- lightbox ---------- */

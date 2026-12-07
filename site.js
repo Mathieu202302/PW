@@ -966,7 +966,7 @@ function renderCollections(){
     $('#count').textContent = '';
     $('#colls').innerHTML = shown.map(function(c){
       var head = c.banner ? bannerHead(c) : '<div class="coll-head"><h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2><p>'+esc(L(c.blurb))+'</p></div>';
-      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + (c.filter ? '' : '<p class="count coll-count" data-c="'+c.id+'">'+esc(t('items_total', visibleItems(c).length))+'</p>') + (c.youtube ? youtubeHTML(c.youtube) : '') +
+      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + (c.youtube ? youtubeHTML(c.youtube) : '') + (c.filter ? '' : '<p class="count coll-count" data-c="'+c.id+'">'+esc(t('items_total', visibleItems(c).length))+'</p>') +
         (c.filter ? filterBar(c) : '') + '<div class="coll-body" data-c="'+c.id+'">' + bodyOf(c) + '</div>' + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
     }).join('');
     layoutAll();
