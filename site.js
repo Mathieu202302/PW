@@ -881,13 +881,22 @@ function renderCollections(){
     }
     shownItems[c.id] = vis; return vis;
   }
+  /* Item count for one category (or 'all') under the current search words, shown inside the category list. */
+  function catCount(c, cat){
+    var toks = fstate(c).q.toLowerCase().replace(/#/g, ' ').split(/\s+/).filter(Boolean);
+    return c.items.filter(function(it){
+      if(cat !== 'all' && (it.cat || 'others') !== cat) return false;
+      var hs = hay(c, it); return toks.every(function(k){ return hs.indexOf(k) > -1; });
+    }).length;
+  }
+  function catLabel(c, x){ var n = catCount(c, x.id); return L(x.name) + (lang === 'zh' ? '（' + n + '）' : ' (' + n + ')'); }
   function filterBar(c){
     var st = fstate(c);
     return '<div class="coll-filter" data-c="'+c.id+'"><label class="cf-search"><span class="cf-lbl">'+esc(t('filter_aria'))+'</span><svg class="cf-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input type="search" class="cf-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('filter_ph'))+'" value="'+esc(st.q)+'"></label>' +
       '<label class="cf-pick"><span class="cf-lbl">'+esc(t('filter_cats'))+'</span><select class="cf-cat">' +
       [{id:'all', name:{en:t('filter_all'), zh:t('filter_all')}}].concat(c.filter).map(function(x){
-        return '<option value="'+x.id+'"'+(st.cat === x.id ? ' selected' : '')+'>'+esc(L(x.name))+'</option>';
+        return '<option value="'+x.id+'"'+(st.cat === x.id ? ' selected' : '')+'>'+esc(catLabel(c, x))+'</option>';
       }).join('') + '</select></label></div>';
   }
   function bodyOf(c){
@@ -928,6 +937,7 @@ function renderCollections(){
     var c = S.collections.filter(function(x){ return x.id === id; })[0], box = main.querySelector('.coll-body[data-c="'+id+'"]'); if(!c || !box) return;
     box.innerHTML = bodyOf(c);
     var cn = main.querySelector('.coll-count[data-c="'+id+'"]'); if(cn) cn.textContent = t('items_total', visibleItems(c).length);
+    if(c.filter) [{id:'all', name:{en:t('filter_all'), zh:t('filter_all')}}].concat(c.filter).forEach(function(x){ var o = main.querySelector('.coll-filter[data-c="'+id+'"] .cf-cat option[value="'+x.id+'"]'); if(o) o.textContent = catLabel(c, x); });
     layoutAll();
   }
   function draw(){
@@ -956,7 +966,7 @@ function renderCollections(){
     $('#count').textContent = '';
     $('#colls').innerHTML = shown.map(function(c){
       var head = c.banner ? bannerHead(c) : '<div class="coll-head"><h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2><p>'+esc(L(c.blurb))+'</p></div>';
-      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + '<p class="count coll-count" data-c="'+c.id+'">'+esc(t('items_total', visibleItems(c).length))+'</p>' + (c.youtube ? youtubeHTML(c.youtube) : '') +
+      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + (c.filter ? '' : '<p class="count coll-count" data-c="'+c.id+'">'+esc(t('items_total', visibleItems(c).length))+'</p>') + (c.youtube ? youtubeHTML(c.youtube) : '') +
         (c.filter ? filterBar(c) : '') + '<div class="coll-body" data-c="'+c.id+'">' + bodyOf(c) + '</div>' + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
     }).join('');
     layoutAll();
