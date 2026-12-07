@@ -861,6 +861,75 @@ function renderCollections(){
   main.innerHTML = '<div class="shell">' + pageHead(t('coll_h')) +
     '<nav class="chips" id="chips" aria-label="'+esc(t('colls_aria'))+'"></nav><p class="count" id="count" aria-live="polite"></p><div class="albums two" id="collcards"></div><div id="colls"></div><div style="height:48px"></div></div>';
   var lists = {}, prevH = null;
+  /* Search and categories (collections with a "filter" list in data.js, e.g. LEGO): each item has a "cat"; the search matches names, set numbers and captions. */
+  var filt = {}, shownItems = {};
+  function fstate(c){ return filt[c.id] || (filt[c.id] = {q:'', cat:'all'}); }
+  function hay(c, it){
+    if(it._hs) return it._hs;
+    var cl = (c.filter || []).filter(function(x){ return x.id === it.cat; })[0];
+    var parts = [it.title && it.title.en, it.title && it.title.zh, it.meta && it.meta.en, it.meta && it.meta.zh, it.caption && it.caption.en, it.caption && it.caption.zh, cl && cl.name.en, cl && cl.name.zh];
+    return (it._hs = parts.join(' ').toLowerCase());
+  }
+  function visibleItems(c){
+    var vis = c.items;
+    if(c.filter){
+      var st = fstate(c), toks = st.q.toLowerCase().replace(/#/g, ' ').split(/\s+/).filter(Boolean);
+      vis = c.items.filter(function(it){
+        if(st.cat !== 'all' && (it.cat || 'others') !== st.cat) return false;
+        var hs = hay(c, it); return toks.every(function(k){ return hs.indexOf(k) > -1; });
+      });
+    }
+    shownItems[c.id] = vis; return vis;
+  }
+  function filterBar(c){
+    var st = fstate(c);
+    return '<div class="coll-filter" data-c="'+c.id+'"><label class="cf-search"><span class="cf-lbl">'+esc(t('filter_aria'))+'</span>' +
+      '<input type="search" class="cf-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('filter_ph'))+'" value="'+esc(st.q)+'"></label>' +
+      '<div class="chips cf-chips" role="group" aria-label="'+esc(t('filter_cats'))+'">' +
+      [{id:'all', name:{en:t('all'), zh:t('all')}}].concat(c.filter).map(function(x){
+        return '<button type="button" class="chip cf-chip" data-cat="'+x.id+'" aria-pressed="'+(st.cat === x.id)+'">'+esc(L(x.name))+'</button>';
+      }).join('') + '</div></div>';
+  }
+  function bodyOf(c){
+    var vis = visibleItems(c);
+    lists[c.id] = vis.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta)}; });
+    function tileHTML(it, i, noMeta){
+      return '<button type="button" class="tile'+(it.wm ? ' wmd' : '')+''+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="'+esc(t('open_item', L(it.title)))+'">' +
+        '<img src="'+srcOf(it, 800)+'" alt="'+esc(it.caption ? L(it.caption) : L(it.title))+'" loading="lazy" referrerpolicy="no-referrer">' +
+        '<span class="cap"><b>'+esc(L(it.title))+'</b>'+(noMeta ? '' : '<span>'+esc(L(it.meta))+'</span>')+'</span>' + (hasImg(it) ? '' : '<span class="ph">'+esc(t('placeholder'))+'</span>') + '</button>';
+    }
+    if(c.filter && !vis.length) return '<p class="cf-none">'+esc(t('filter_none', fstate(c).q))+'</p>';
+    var body;
+    if(c.alpha){
+      /* A to Z index on the left, items grouped under their car brand (the item's brand, e.g. Ferrari). */
+      var groups = {}, names = [], labels = {};
+      c.items.forEach(function(it, i){
+        var k = it.brand ? it.brand.en : it.meta.en;
+        if(!groups[k]){ groups[k] = []; labels[k] = it.brand ? (lang === 'zh' && it.brand.zh ? it.brand.zh + ' ' + k : k) : L(it.meta); names.push(k); }
+        groups[k].push(tileHTML(it, i, false));
+      });
+      names.sort(function(a, b){ return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0; });
+      var have = {};
+      names.forEach(function(k){ var ch = k.charAt(0).toUpperCase(); have[ch] = true; });
+      var az = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(ch){
+        return '<button type="button" class="az-l" data-l="'+ch+'"'+(have[ch] ? '' : ' disabled')+'>'+ch+'</button>';
+      }).join('');
+      body = '<div class="az-wrap"><nav class="az" aria-label="'+esc(t('az_aria'))+'"><button type="button" class="az-tab" aria-expanded="false" aria-controls="az-list"><span>A–Z</span></button><div class="az-list" id="az-list">'+az+'</div></nav><div class="az-body">' +
+        names.map(function(k){
+          return '<div class="brand-grp" data-l="'+esc(k.charAt(0).toUpperCase())+'"><h3 class="brand-h">'+esc(labels[k])+'</h3><div class="grid land mc">'+groups[k].join('')+'</div></div>';
+        }).join('') + '</div></div>';
+    } else {
+      body = c.land ? '<div class="grid land">' + vis.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>'
+        : '<div class="jgrid lgrid" data-c="'+c.id+'">' + vis.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>';
+    }
+    return body;
+  }
+  function refreshBody(id){
+    var c = S.collections.filter(function(x){ return x.id === id; })[0], box = main.querySelector('.coll-body[data-c="'+id+'"]'); if(!c || !box) return;
+    box.innerHTML = bodyOf(c);
+    var cn = main.querySelector('.coll-count[data-c="'+id+'"]'); if(cn) cn.textContent = t('items_total', visibleItems(c).length);
+    layoutAll();
+  }
   function draw(){
     var h = location.hash.slice(1) || 'all';
     if(h !== 'all' && !S.collections.some(function(c){ return c.id === h; })) h = 'all';
@@ -886,37 +955,9 @@ function renderCollections(){
     var shown = S.collections.filter(function(c){ return h === 'all' || c.id === h; });
     $('#count').textContent = '';
     $('#colls').innerHTML = shown.map(function(c){
-      lists[c.id] = c.items.map(function(it){ return {src:srcOf(it, 2000), thumb:srcOf(it, 160), wm:!!it.wm, title:L(it.title), note:it.caption ? L(it.caption) : '', meta:L(c.name) + (lang === 'zh' ? '，' : ', ') + L(it.meta)}; });
-      function tileHTML(it, i, noMeta){
-        return '<button type="button" class="tile'+(it.wm ? ' wmd' : '')+''+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="'+esc(t('open_item', L(it.title)))+'">' +
-          '<img src="'+srcOf(it, 800)+'" alt="'+esc(it.caption ? L(it.caption) : L(it.title))+'" loading="lazy" referrerpolicy="no-referrer">' +
-          '<span class="cap"><b>'+esc(L(it.title))+'</b>'+(noMeta ? '' : '<span>'+esc(L(it.meta))+'</span>')+'</span>' + (hasImg(it) ? '' : '<span class="ph">'+esc(t('placeholder'))+'</span>') + '</button>';
-      }
-      var body;
-      if(c.alpha){
-        /* A to Z index on the left, items grouped under their car brand (the item's brand, e.g. Ferrari). */
-        var groups = {}, names = [], labels = {};
-        c.items.forEach(function(it, i){
-          var k = it.brand ? it.brand.en : it.meta.en;
-          if(!groups[k]){ groups[k] = []; labels[k] = it.brand ? (lang === 'zh' && it.brand.zh ? it.brand.zh + ' ' + k : k) : L(it.meta); names.push(k); }
-          groups[k].push(tileHTML(it, i, false));
-        });
-        names.sort(function(a, b){ return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0; });
-        var have = {};
-        names.forEach(function(k){ var ch = k.charAt(0).toUpperCase(); have[ch] = true; });
-        var az = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(ch){
-          return '<button type="button" class="az-l" data-l="'+ch+'"'+(have[ch] ? '' : ' disabled')+'>'+ch+'</button>';
-        }).join('');
-        body = '<div class="az-wrap"><nav class="az" aria-label="'+esc(t('az_aria'))+'"><button type="button" class="az-tab" aria-expanded="false" aria-controls="az-list"><span>A–Z</span></button><div class="az-list" id="az-list">'+az+'</div></nav><div class="az-body">' +
-          names.map(function(k){
-            return '<div class="brand-grp" data-l="'+esc(k.charAt(0).toUpperCase())+'"><h3 class="brand-h">'+esc(labels[k])+'</h3><div class="grid land mc">'+groups[k].join('')+'</div></div>';
-          }).join('') + '</div></div>';
-      } else {
-        body = c.land ? '<div class="grid land">' + c.items.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>'
-          : '<div class="jgrid lgrid" data-c="'+c.id+'">' + c.items.map(function(it, i){ return tileHTML(it, i, false); }).join('') + '</div>';
-      }
       var head = c.banner ? bannerHead(c) : '<div class="coll-head"><h2 id="h-'+c.id+'">'+esc(L(c.name))+'</h2><p>'+esc(L(c.blurb))+'</p></div>';
-      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + '<p class="count coll-count">'+esc(t('items_total', c.items.length))+'</p>' + (c.youtube ? youtubeHTML(c.youtube) : '') + body + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
+      return '<section class="coll-sec" aria-labelledby="h-'+c.id+'">' + head + '<p class="count coll-count" data-c="'+c.id+'">'+esc(t('items_total', visibleItems(c).length))+'</p>' + (c.youtube ? youtubeHTML(c.youtube) : '') +
+        (c.filter ? filterBar(c) : '') + '<div class="coll-body" data-c="'+c.id+'">' + bodyOf(c) + '</div>' + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
     }).join('');
     layoutAll();
   }
@@ -924,7 +965,7 @@ function renderCollections(){
   var laidW = {};
   function layoutOne(g){
     var W = g.clientWidth; if(!W) return;
-    var id = g.getAttribute('data-c'), items = S.collections.filter(function(x){ return x.id === id; })[0].items;
+    var id = g.getAttribute('data-c'), items = shownItems[id] || S.collections.filter(function(x){ return x.id === id; })[0].items;
     laidW[id] = W;
     var gap = W < 600 ? 12 : 16, cols = W < 600 ? 1 : (W < 900 ? 2 : 3), colH = [], k;
     var cw = Math.floor((W - (cols - 1) * gap) / cols), lh = Math.round(cw * 2 / 3);
@@ -947,6 +988,18 @@ function renderCollections(){
     var ro = new ResizeObserver(function(){ Array.prototype.forEach.call(main.querySelectorAll('.lgrid'), function(g){ if(g.clientWidth && Math.abs(g.clientWidth - (laidW[g.getAttribute('data-c')] || 0)) > 1) layoutOne(g); }); });
     ro.observe(main);
   }
+  $('#colls').addEventListener('input', function(ev){
+    var q = ev.target.closest && ev.target.closest('.cf-q'); if(!q) return;
+    var id = q.closest('.coll-filter').getAttribute('data-c'), c = S.collections.filter(function(x){ return x.id === id; })[0];
+    fstate(c).q = q.value; refreshBody(id);
+  });
+  $('#colls').addEventListener('click', function(ev){
+    var b = ev.target.closest('.cf-chip'); if(!b) return;
+    var bar = b.closest('.coll-filter'), id = bar.getAttribute('data-c'), c = S.collections.filter(function(x){ return x.id === id; })[0];
+    fstate(c).cat = b.getAttribute('data-cat');
+    Array.prototype.forEach.call(bar.querySelectorAll('.cf-chip'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    refreshBody(id);
+  });
   $('#colls').addEventListener('error', function(e){ if(e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
   $('#colls').addEventListener('click', function(e){
     var yt = e.target.closest('.yt-play'); if(yt){ playYouTube(yt.parentNode); return; }
