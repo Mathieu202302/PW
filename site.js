@@ -1201,11 +1201,14 @@ function renderContact(){
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       body: JSON.stringify(body)
-    }).then(function(r){ return r.json().then(function(j){ return {ok: r.ok && j.success !== false && j.success !== 'false'}; }); })
+    }).then(function(r){ return r.text().then(function(txt){
+      var j = null; try{ j = JSON.parse(txt); }catch(e){}
+      return {ok: r.ok && !!j && j.success !== false && j.success !== 'false', code: r.status, msg: (j && j.message) ? String(j.message) : (j ? '' : 'not JSON')};
+    }); })
     .then(function(res){
       if(res.ok){ box.value = ''; nameEl.value = ''; mailEl.value = ''; [nameEl, mailEl, box].forEach(function(el){ el.setAttribute('aria-invalid', 'false'); }); say(t('st_ok'), 'ok'); }
-      else { say(t('st_fail'), 'err'); }
-    }).catch(function(){ say(t('st_net'), 'err'); })
+      else { if(window.console) console.warn('Contact form:', res); say(t('st_fail') + ' [' + res.code + (res.msg ? ': ' + res.msg.slice(0, 80) : '') + ']', 'err'); }
+    }).catch(function(err){ if(window.console) console.warn('Contact form:', err); say(t('st_net') + ' [network: ' + (err && err.name ? err.name : 'error') + ']', 'err'); })
     .then(function(){ btn.disabled = false; });
   });
   onHash(null);
