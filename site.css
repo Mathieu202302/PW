@@ -283,7 +283,7 @@ h1:focus{outline:none}
 .lb-strip img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:640px){
   .lb-stage{padding:0 8px}
-  .lb-nav{background:rgba(6,9,10,.6)}
+  .lb-nav{top:auto;bottom:25%;transform:none;background:rgba(6,9,10,.6)}
   .lb-nav.prev{left:8px}.lb-nav.next{right:8px}
 }
 
