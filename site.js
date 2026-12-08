@@ -796,7 +796,7 @@ function featHTML(f){
     '<div class="yt-frame" data-v="'+esc(f.id)+'"><button type="button" class="yt-play" aria-label="'+esc(t('yt_play'))+'">' +
       '<img src="'+ytThumb(f.id)+'" alt="" loading="lazy"><span class="yt-btn" aria-hidden="true"></span></button></div></div>';
 }
-function renderLife(){ var f = S.life.featured; renderGallery({top:(f && f.id ? featHTML(f) : ''), albums:S.life.albums, items:S.life.items, h:'life_h', p:'life_p', aria:'life_aria', count:'life_count', countIn:'life_count_in'}); }
+function renderLife(){ var f = S.life.featured; renderGallery({top:(f && f.id ? featHTML(f) : ''), albums:S.life.albums, items:S.life.items, h:'life_h', aria:'life_aria', count:'life_count', countIn:'life_count_in'}); }
 
 /* ---- Collections ---- */
 function youtubeHTML(y, hKey, pKey){
