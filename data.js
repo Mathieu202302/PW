@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.8904.5005.475430', date: '2026-12-08'},
+  version: {number: '2.1394.3840.225635', date: '2026-12-08'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */

@@ -1059,7 +1059,7 @@ function renderCollections(){
 
 /* ---- Career ---- */
 function renderCareer(){
-  main.innerHTML = '<div class="shell">' + pageHead(t('career_h'), t('career_p')) + '</div>' +
+  main.innerHTML = '<div class="shell">' + pageHead(t('career_h')) + '</div>' +
   '<section class="sec"><div class="shell sec-in"><div><h2>'+esc(t('edu_h'))+'</h2></div><div><ul class="tl">' + S.education.map(function(x){
     var name = x.href ? '<a href="'+esc(x.href)+'" target="_blank" rel="noopener noreferrer">'+esc(L(x.title))+'</a>' : esc(L(x.title));
     var sub = L(x.sub), note = L(x.note);
