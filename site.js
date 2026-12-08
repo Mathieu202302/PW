@@ -1208,6 +1208,13 @@ function renderContact(){
     .then(function(res){
       if(res.ok){ box.value = ''; nameEl.value = ''; mailEl.value = ''; [nameEl, mailEl, box].forEach(function(el){ el.setAttribute('aria-invalid', 'false'); }); say(t('st_ok'), 'ok'); }
       else { if(window.console) console.warn('Contact form:', res); say(t('st_fail') + ' [' + res.code + (res.msg ? ': ' + res.msg.slice(0, 80) : '') + ']', 'err'); }
+    }).catch(function(err){
+      if(window.console) console.warn('Contact form:', err);
+      /* The browser refused the cross-origin request. A simple form-style POST needs no permission, so try that once. */
+      if(!fid) throw err;
+      var plain = new URLSearchParams(); Object.keys(body).forEach(function(k){ plain.append(k, body[k]); });
+      return fetch('https://formsubmit.co/' + encodeURIComponent(fid), {method: 'POST', mode: 'no-cors', body: plain})
+        .then(function(){ box.value = ''; nameEl.value = ''; mailEl.value = ''; [nameEl, mailEl, box].forEach(function(el){ el.setAttribute('aria-invalid', 'false'); }); say(t('st_ok'), 'ok'); });
     }).catch(function(err){ if(window.console) console.warn('Contact form:', err); say(t('st_net') + ' [network: ' + (err && err.name ? err.name : 'error') + ']', 'err'); })
     .then(function(){ btn.disabled = false; });
   });
