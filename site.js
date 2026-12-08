@@ -947,6 +947,7 @@ function renderCollections(){
       return '<a class="chip" href="#'+c.id+'" aria-current="'+(c.id === h)+'">'+esc(L(c.name))+'</a>';
     }).join('');
     var overview = h === 'all', cards = $('#collcards');
+    var was = prevH;
     if(prevH !== null && prevH !== h) window.scrollTo(0, 0);
     prevH = h; cards.hidden = !overview; $('#colls').hidden = overview;
     $('#count').hidden = !overview;   /* a single collection shows its own count under its banner */
@@ -970,6 +971,11 @@ function renderCollections(){
         (c.filter ? filterBar(c) : '') + '<div class="coll-body" data-c="'+c.id+'">' + bodyOf(c) + '</div>' + (c.shop && c.shop.url ? shopHTML(c.shop) : '') + '</section>';
     }).join('');
     layoutAll();
+    /* Opening one collection: start with its banner just under the header (the Collections title and chips stay one scroll up). */
+    if(h !== 'all' && (was !== h || window.scrollY < 40)){
+      var bn = main.querySelector('#colls .coll-sec');
+      if(bn){ var hd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 59; window.scrollTo(0, Math.max(0, bn.getBoundingClientRect().top + window.scrollY - hd - 16)); }
+    }
   }
   /* LEGO pictures use the same masonry as Photography: equal-width columns, a tall picture is as high as two wide ones, so there are no gaps. */
   var laidW = {};
