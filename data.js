@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.8929.3883.852548', date: '2026-12-07'},
+  version: {number: '2.6084.4914.338165', date: '2026-12-07'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -38,11 +38,10 @@ window.SITE = {
      Leave it empty to turn the sync off. */
   sync: {url: 'https://script.google.com/macros/s/AKfycbxohk4lyXhFX1k34P1hCR0_dncOvm_JCShaBkjey_sd2CYybwYQu6krCKnuIJEVvEHrwQ/exec', skip: ['1sjmdcWGyQEI9MQCzeVDc0feQMIq1vSGK']},
 
-  /* Contact form. Messages are forwarded to your inbox by FormSubmit (formsubmit.co).
-     formId is the random string FormSubmit gave you after you activated the form. It stands in for your email
-     address, so the address itself never appears on the site, and it is safe to publish.
-     (accessKey is an optional alternative: a key from web3forms.com. Leave it empty.) */
-  contact: {formId: '', accessKey: '2529d46d-281e-48d4-8d9d-f6fbd187e7ab'},
+  /* Contact form. Messages are forwarded to your inbox by Web3Forms (web3forms.com).
+     accessKey is the key Web3Forms emailed you. It stands in for your email address, so the address itself
+     never appears on the site, and it is safe to publish. */
+  contact: {accessKey: '2529d46d-281e-48d4-8d9d-f6fbd187e7ab'},
 
   /* The piece of music on the About me page. src is the audio file, cover is the album cover picture, seconds is the length
      (shown before the file is loaded). The file is only downloaded when a visitor presses play. */

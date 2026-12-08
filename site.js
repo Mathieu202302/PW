@@ -1190,14 +1190,12 @@ function renderContact(){
     if(!okMail){ mailEl.focus(); return; }
     if(!okText){ box.focus(); return; }
     if(form.botcheck.checked){ return; }
-    var cfg = S.contact || {}, key = cfg.accessKey || '', fid = cfg.formId || '';
-    if(!key && !fid){ say(t('st_noconf'), 'err'); return; }
+    var key = (S.contact || {}).accessKey || '';
+    if(!key){ say(t('st_noconf'), 'err'); return; }
     var who = nameEl.value.trim(), mail = mailEl.value.trim(), subj = 'New message from ' + who + ' (website)';
     btn.disabled = true; say(t('st_sending'), '');
-    var url = fid ? 'https://formsubmit.co/ajax/' + encodeURIComponent(fid) : 'https://api.web3forms.com/submit';
-    var body = fid ? {name: who, email: mail, message: box.value.trim(), _subject: subj, _captcha: 'false', _template: 'table', _honey: ''}
-                   : {access_key: key, subject: subj, from_name: who, name: who, email: mail, message: box.value.trim()};
-    fetch(url, {
+    var body = {access_key: key, subject: subj, from_name: who, name: who, email: mail, message: box.value.trim()};
+    fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       body: JSON.stringify(body)
@@ -1208,13 +1206,6 @@ function renderContact(){
     .then(function(res){
       if(res.ok){ box.value = ''; nameEl.value = ''; mailEl.value = ''; [nameEl, mailEl, box].forEach(function(el){ el.setAttribute('aria-invalid', 'false'); }); say(t('st_ok'), 'ok'); }
       else { if(window.console) console.warn('Contact form:', res); say(t('st_fail') + ' [' + res.code + (res.msg ? ': ' + res.msg.slice(0, 80) : '') + ']', 'err'); }
-    }).catch(function(err){
-      if(window.console) console.warn('Contact form:', err);
-      /* The browser refused the cross-origin request. A simple form-style POST needs no permission, so try that once. */
-      if(!fid) throw err;
-      var plain = new URLSearchParams(); Object.keys(body).forEach(function(k){ plain.append(k, body[k]); });
-      return fetch('https://formsubmit.co/' + encodeURIComponent(fid), {method: 'POST', mode: 'no-cors', body: plain})
-        .then(function(){ box.value = ''; nameEl.value = ''; mailEl.value = ''; [nameEl, mailEl, box].forEach(function(el){ el.setAttribute('aria-invalid', 'false'); }); say(t('st_ok'), 'ok'); });
     }).catch(function(err){ if(window.console) console.warn('Contact form:', err); say(t('st_net') + ' [network: ' + (err && err.name ? err.name : 'error') + ']', 'err'); })
     .then(function(){ btn.disabled = false; });
   });
