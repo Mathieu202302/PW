@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.8428.6836.310106', date: '2026-12-07'},
+  version: {number: '2.8929.3883.852548', date: '2026-12-07'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -42,7 +42,7 @@ window.SITE = {
      formId is the random string FormSubmit gave you after you activated the form. It stands in for your email
      address, so the address itself never appears on the site, and it is safe to publish.
      (accessKey is an optional alternative: a key from web3forms.com. Leave it empty.) */
-  contact: {formId: 'e7150ffdfb35b916eef77496f1489613', accessKey: ''},
+  contact: {formId: '', accessKey: '2529d46d-281e-48d4-8d9d-f6fbd187e7ab'},
 
   /* The piece of music on the About me page. src is the audio file, cover is the album cover picture, seconds is the length
      (shown before the file is loaded). The file is only downloaded when a visitor presses play. */
