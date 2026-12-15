@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.7928.8242.358233', date: '2026-12-15'},
+  version: {number: '2.4557.9479.487597', date: '2026-12-15'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -58,7 +58,7 @@ window.SITE = {
     {id: 'air-show',   name: {en: 'Air Show',   zh: '航空展'}, cover: 'pAS28'}
   ],
   photos: [
-      {id: 'pTWroad', album: 'city', drive: '124hSl4ViMKr2Lh9SY4zE-CNINe9TqNbN', orig: '1blxMFtZD3ZLFaQOBNnw51h2m3jIBTRDe', wm: 1, w: 2400, h: 1600,
+      {id: 'pTWroad', album: 'city', keep: 1, drive: '124hSl4ViMKr2Lh9SY4zE-CNINe9TqNbN', orig: '1blxMFtZD3ZLFaQOBNnw51h2m3jIBTRDe', wm: 1, w: 2400, h: 1600,
        title: {en: 'Golden light over the city', zh: '城市上的金色光芒'},
        caption: {en: 'Late sun lights up the high-rises under heavy clouds, seen from the road in Taiwan.', zh: '傍晚的陽光照亮厚重雲層下的高樓，攝於台灣的路上。'}},
       {id: 'p3141', album: 'city', drive: '1cGvF7HVpHBLF-T0w6F-J-Oc_UNSoKzoF', orig: '1ccNNJsw-Knt7nVCbwGGSAOI3ZbXTqFI_', wm: 1, w: 1536, h: 2048,
