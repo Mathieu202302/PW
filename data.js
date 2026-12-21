@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.8841.8545.715321', date: '2026-12-21'},
+  version: {number: '2.2345.2568.371892', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -58,6 +58,12 @@ window.SITE = {
     {id: 'air-show',   name: {en: 'Air Show',   zh: '航空展'}, cover: 'pAS28'}
   ],
   photos: [
+      {id: 'pLS181', album: 'landscapes', keep: 1, drive: '1B8rr2BbqExeFSNncNNjQ5nAJXiltIc0Y', orig: '17rQ29uOMaxBQV-LPJkXTM8pV9-N1hLiD', wm: 1, w: 1800, h: 2400,
+       title: {en: 'Snow on the far peak', zh: '遠山上的積雪'},
+       caption: {en: 'A snow-dusted mountain seen between pine trees and dry wildflowers on a clear winter day.', zh: '晴朗的冬日裡，松樹與乾枯的野花之間露出一座覆著薄雪的遠山。'}},
+      {id: 'pLS182', album: 'landscapes', keep: 1, drive: '1NI9udrJTOQFabtTG7B3VoTjaeTN923yX', orig: '1_CGNgu8jaVyf8shjJ2NP0lTR4rzx24GF', wm: 1, w: 1800, h: 2400,
+       title: {en: 'Layers of green hills', zh: '層層疊疊的綠色山丘'},
+       caption: {en: 'Rolling green ridges fading into the hazy valley below a clear blue sky.', zh: '起伏的綠色山稜，在蔚藍晴空下逐漸隱沒於遠方朦朧的山谷。'}},
       {id: 'pTWroad', album: 'city', keep: 1, drive: '124hSl4ViMKr2Lh9SY4zE-CNINe9TqNbN', orig: '1blxMFtZD3ZLFaQOBNnw51h2m3jIBTRDe', wm: 1, w: 2400, h: 1600,
        title: {en: 'Golden light over the city', zh: '城市上的金色光芒'},
        caption: {en: 'Late sun lights up the high-rises under heavy clouds, seen from the road in Taiwan.', zh: '傍晚的陽光照亮厚重雲層下的高樓，攝於台灣的路上。'}},
