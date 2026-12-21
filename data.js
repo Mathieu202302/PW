@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.5448.6266.417409', date: '2026-12-21'},
+  version: {number: '2.9578.1371.624523', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -58,6 +58,15 @@ window.SITE = {
     {id: 'air-show',   name: {en: 'Air Show',   zh: '航空展'}, cover: 'pAS28'}
   ],
   photos: [
+      {id: 'pTH101', album: 'travel', keep: 1, drive: '17D7OlgV6ZLvH8rEBK5KbrhW03dEfnWun', orig: '1AuDUNkc2NChvrVqT-lArGwDsgJCFhzeh', wm: 1, w: 1800, h: 2400,
+       title: {en: 'Lanterns and offerings', zh: '彩燈與供品'},
+       caption: {en: 'Colorful glass lanterns hang over tables of marigold offerings in a pink courtyard at night.', zh: '夜晚的粉紅色庭院裡，彩色玻璃燈籠高掛，下方的桌上擺滿萬壽菊供品。'}},
+      {id: 'pTH102', album: 'city', keep: 1, drive: '1f1NqH8TIF_9rv-myoDV6KmNE3Ncplij_', orig: '1Awf-pVctd0f5Yp_WvkTerOuvnkww5X_r', wm: 1, w: 1800, h: 2400,
+       title: {en: 'Tangled wires, quiet lane', zh: '電線交織的小巷'},
+       caption: {en: 'A quiet lane under a dense web of power lines in Thailand, with people going about their evening.', zh: '泰國一條安靜的小巷，頭頂是密密麻麻的電線，居民在傍晚時分各忙各的。'}},
+      {id: 'pTH103', album: 'travel', keep: 1, drive: '12ndLGlm4gWNpZTVInz6_Tj6rIjh2hriq', orig: '1bwqsGUbY_tYm8Q6hYq6ejrrnGbkX8IVe', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Wat Chedi Luang', zh: '契迪龍寺'},
+       caption: {en: 'The ancient brick chedi of Wat Chedi Luang in Chiang Mai, hung with colorful lanterns and banners.', zh: '清邁契迪龍寺的古老磚造佛塔，四周掛滿彩色燈籠與旗幡。'}},
       {id: 'pHI261', album: 'landscapes', keep: 1, drive: '1VKglc_sNtjvY4dX6y2D2CjgdJ0IdS0J7', orig: '1F-CRWPBw4OBIY-sijc4NLnl8OfVbiWcr', wm: 1, w: 2400, h: 1600,
        title: {en: 'Green ridges of Oʻahu', zh: '歐胡島的翠綠山脊'},
        caption: {en: 'A paved road winds toward steep, jungle-green ridges under a bright sky.', zh: '一條柏油小路蜿蜒通向陡峭翠綠的山脊，天空明亮。'}},
