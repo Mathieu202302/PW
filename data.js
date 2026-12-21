@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.1347.1954.855628', date: '2026-12-21'},
+  version: {number: '2.8841.8545.715321', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -653,7 +653,7 @@ window.SITE = {
        {id: 'm51', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1j7_XJhGF2Q_NetVfiaTEUc4MH8mMddDx', wm: 1, title: {en: 'Ferrari FXX-K', zh: '法拉利 FXX-K'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm52', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1fcm8cHDLcX8lpwgZBAV1Y-3y1J54aCjY', wm: 1, title: {en: 'Ferrari FXX-K', zh: '法拉利 FXX-K'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm53', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1fGeM4eUbMsG-6zSb__Kxm_9Lgx4dmhfs', wm: 1, title: {en: 'Ferrari FXX-K', zh: '法拉利 FXX-K'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
-       {id: 'm54', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1jtJsUk6DjndZMY8zywYc0O7Byp0hCvNj', wm: 1, title: {en: 'Ferrari LaFerrari', zh: '法拉利 LaFerrari'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
+       {id: 'm54', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1znbjdwIN_FepqM3aTQp-4C2jdmz6RRRE', wm: 1, title: {en: 'Ferrari LaFerrari', zh: '法拉利 LaFerrari'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm55', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '15UKwrNhGPXI8L1kiHdLSM006XYM9geIc', wm: 1, title: {en: 'Ferrari LaFerrari', zh: '法拉利 LaFerrari'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm56', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1d60-LL0r5pk-GFdOjNxxXAEKMgGtNOby', wm: 1, title: {en: 'Ferrari LaFerrari', zh: '法拉利 LaFerrari'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm57', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1Pb4uwfp92Vl4kdEXkegD9XVGJpGWuEE_', wm: 1, title: {en: 'Ferrari LaFerrari', zh: '法拉利 LaFerrari'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
