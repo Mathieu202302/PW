@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.2345.2568.371892', date: '2026-12-21'},
+  version: {number: '2.5448.6266.417409', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -58,6 +58,27 @@ window.SITE = {
     {id: 'air-show',   name: {en: 'Air Show',   zh: '航空展'}, cover: 'pAS28'}
   ],
   photos: [
+      {id: 'pHI261', album: 'landscapes', keep: 1, drive: '1VKglc_sNtjvY4dX6y2D2CjgdJ0IdS0J7', orig: '1F-CRWPBw4OBIY-sijc4NLnl8OfVbiWcr', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Green ridges of Oʻahu', zh: '歐胡島的翠綠山脊'},
+       caption: {en: 'A paved road winds toward steep, jungle-green ridges under a bright sky.', zh: '一條柏油小路蜿蜒通向陡峭翠綠的山脊，天空明亮。'}},
+      {id: 'pHI262', album: 'travel', keep: 1, drive: '1E6Ozdoym0Kp3HHK9NfVj9Wwu-t0etWSj', orig: '1WxqiYHxp5kMglpgiqVTiD_xBVMkylMYE', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Fishing rods at dusk', zh: '黃昏的釣竿'},
+       caption: {en: 'Three fishing rods stand in the sand at dusk, with a ship on the horizon.', zh: '黃昏時分，三支釣竿立在沙灘上，遠方海平線上有一艘船。'}},
+      {id: 'pHI263', album: 'travel', keep: 1, drive: '1BObTYM4zqQ8R4USqC5gQdaNg5TKaCaBW', orig: '1spnSpX034S9PncFPPaJQ0Ve1cgLvjMFT', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Sails through the palms', zh: '棕櫚葉間的風帆'},
+       caption: {en: 'Racing yachts, a catamaran and small sailboats on blue water, framed by palm fronds.', zh: '藍色海面上的競賽帆船、雙體船與小帆船，被棕櫚葉框在畫面之中。'}},
+      {id: 'pHI264', album: 'city', keep: 1, drive: '1Yi1VlnxWvp3hfwzvsGvQ0iSiQB6I49hQ', orig: '1Ytf2g858UEYbk4h8JNH01ypTB1w2q3NQ', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Rooftops on the hill', zh: '山坡上的屋頂'},
+       caption: {en: 'Rows of rooftops climb a hillside on both sides of one long, straight street, in black and white.', zh: '一條筆直長街的兩側，一排排屋頂沿著山坡向上堆疊，黑白呈現。'}},
+      {id: 'pHI265', album: 'city', keep: 1, drive: '1m1AI01NRyNVURawstPZJtlGhGw0WrGCx', orig: '1Y275sINyY-N_FY03cLSnrMTQpo7ngirX', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Waikiki from above', zh: '俯瞰威基基'},
+       caption: {en: 'The beach and high-rises of Waikiki, seen from Diamond Head.', zh: '從鑽石頭山俯瞰威基基的海灘與高樓。'}},
+      {id: 'pHI266', album: 'landscapes', keep: 1, drive: '1_IAElxOuKeirQRMXKpAZK0Gx_mTucvGD', orig: '1oWHVTFaUkIhE9rPyrQjxSVRGMv1HD6Gl', wm: 1, w: 2400, h: 1600,
+       title: {en: 'Where the hills meet the sea', zh: '山與海相遇之處'},
+       caption: {en: 'Houses and palm trees along a rocky shoreline, with deep blue ocean beyond.', zh: '岩岸邊的房屋與棕櫚樹，遠方是深藍的海洋。'}},
+      {id: 'pKT727', album: 'pets', keep: 1, drive: '1B1JE11_rNiAYDbWFj1a9HNZ59CEZ0-6D', orig: '1t1TgYu5tKBJbGAyRfalA7CumvzULakqi', wm: 1, w: 1800, h: 2400,
+       title: {en: 'Kitten at play', zh: '玩耍的小貓'},
+       caption: {en: 'A gray kitten chews on a green stem among fallen leaves and flowers.', zh: '一隻灰色小貓在落葉與花瓣之間，咬著一根綠色的枝條玩耍。'}},
       {id: 'pLS181', album: 'landscapes', keep: 1, drive: '1B8rr2BbqExeFSNncNNjQ5nAJXiltIc0Y', orig: '17rQ29uOMaxBQV-LPJkXTM8pV9-N1hLiD', wm: 1, w: 1800, h: 2400,
        title: {en: 'Snow on the far peak', zh: '遠山上的積雪'},
        caption: {en: 'A snow-dusted mountain seen between pine trees and dry wildflowers on a clear winter day.', zh: '晴朗的冬日裡，松樹與乾枯的野花之間露出一座覆著薄雪的遠山。'}},
