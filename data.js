@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.9578.1371.624523', date: '2026-12-21'},
+  version: {number: '2.8104.6407.565143', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -58,6 +58,9 @@ window.SITE = {
     {id: 'air-show',   name: {en: 'Air Show',   zh: '航空展'}, cover: 'pAS28'}
   ],
   photos: [
+      {id: 'pHI267', album: 'travel', keep: 1, drive: '1zRJQvpc7e2tLwLORh0XQgL6bW8Kk-c9Y', orig: '1xS1dP5kCxQSS0P5Guh59R-Leikacyiji', wm: 1, w: 1600, h: 2400,
+       title: {en: 'Byōdō-In Temple', zh: '平等院'},
+       caption: {en: 'A stone Buddha draped in flower leis in front of the red temple hall, with green mountains behind.', zh: '紅色殿堂前，披著花環的石佛像，背後是蓊鬱的青山。'}},
       {id: 'pTH101', album: 'travel', keep: 1, drive: '17D7OlgV6ZLvH8rEBK5KbrhW03dEfnWun', orig: '1AuDUNkc2NChvrVqT-lArGwDsgJCFhzeh', wm: 1, w: 1800, h: 2400,
        title: {en: 'Lanterns and offerings', zh: '彩燈與供品'},
        caption: {en: 'Colorful glass lanterns hang over tables of marigold offerings in a pink courtyard at night.', zh: '夜晚的粉紅色庭院裡，彩色玻璃燈籠高掛，下方的桌上擺滿萬壽菊供品。'}},
