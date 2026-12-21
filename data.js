@@ -7,7 +7,7 @@
    for a file uploaded next to index.html. Entries with neither show generated placeholder art. */
 window.SITE = {
   /* Site version, shown in the footer after the legal line. Every update gets a new code (four parts, like 2.1234.5678.901234) and the new date. */
-  version: {number: '2.4557.9479.487597', date: '2026-12-15'},
+  version: {number: '2.4253.7415.646906', date: '2026-12-21'},
 
   /* Falling snow (see Claude_snow.js). It stops by itself at this moment (midnight, Pacific time, New Year's Day 2027).
      To remove it for good, delete this line and follow the list at the top of Claude_snow.js. */
@@ -620,7 +620,7 @@ window.SITE = {
        {id: 'm18', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1do8m4TQMop7pAZLm2ks9mjDZdFF3o4mn', wm: 1, title: {en: 'Ferrari Portofino M', zh: '法拉利 Portofino M'}, meta: {en: 'BBR Models', zh: 'BBR Models'}},
        {id: 'm19', brand: {en: 'Ferrari', zh: '法拉利'}, drive: '1YtvCzkriq8AY7riRaNXAveB9waPeRiQ0', wm: 1, title: {en: 'Ferrari 812 Competizione, Charles Leclerc Livery', zh: '法拉利 812 Competizione，勒克萊爾彩繪'}, meta: {en: 'BBR Models Deluxe', zh: 'BBR Models Deluxe'}},
        {id: 'm20', brand: {en: 'Lamborghini', zh: '藍寶堅尼'}, drive: '1XeVXuNJHFYSp7gBeE-YPOX5S3_2V0P8T', wm: 1, title: {en: 'Lamborghini Aventador, Battle Gray', zh: '藍寶堅尼 Aventador，戰鬥灰'}, meta: {en: 'Davis & Giovanni Models', zh: 'Davis & Giovanni Models'}},
-       {id: 'm21', brand: {en: 'Lamborghini', zh: '藍寶堅尼'}, drive: '1erM4hsp_U96cOgLsibizxrFknDuTnL1y', wm: 1, title: {en: 'Lamborghini Aventador SVJ 63', zh: '藍寶堅尼 Aventador SVJ 63'}, meta: {en: 'Make Up Models', zh: 'Make Up Models'}},
+       {id: 'm21', brand: {en: 'Lamborghini', zh: '藍寶堅尼'}, drive: '1Pp2dVEcs7RCkgBTyDBstjv5NWezrljvS', wm: 1, title: {en: 'Lamborghini Aventador SVJ 63', zh: '藍寶堅尼 Aventador SVJ 63'}, meta: {en: 'Make Up Models', zh: 'Make Up Models'}},
        {id: 'm22', brand: {en: 'McLaren', zh: '麥拉倫'}, drive: '1Dii7-yljCU58YdfkVsour2Ws7Dl0P4ju', wm: 1, title: {en: 'McLaren P1', zh: '麥拉倫 P1'}, meta: {en: 'Dino Models', zh: 'Dino Models'}},
        {id: 'm23', brand: {en: 'McLaren', zh: '麥拉倫'}, drive: '1U08F_hWc39_NZuoVvM-3N_nF2oIX4ejo', wm: 1, title: {en: 'McLaren P1', zh: '麥拉倫 P1'}, meta: {en: 'Dino Models', zh: 'Dino Models'}},
        {id: 'm24', brand: {en: 'McLaren', zh: '麥拉倫'}, drive: '1EIG3VUK1RtAlfhJjTpN_BghxjpyGlLQD', wm: 1, title: {en: 'McLaren 720S', zh: '麥拉倫 720S'}, meta: {en: 'Davis & Giovanni Models', zh: 'Davis & Giovanni Models'}},
