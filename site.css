@@ -881,3 +881,16 @@ span.beta,.album-cap b span.beta{display:inline-block;vertical-align:middle;marg
 .cf-search .cf-q{padding-left:44px}
 .cf-q::-webkit-search-decoration,.cf-q::-webkit-search-results-button,.cf-q::-webkit-search-results-decoration{-webkit-appearance:none;display:none}
 .yr{display:inline-block;font-style:normal;font-weight:600;font-size:.82em;line-height:1;padding:2px 7px;margin-left:4px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.75);border-radius:999px;vertical-align:1px;white-space:nowrap}
+
+/* Grid size button (phones only): switches between big pictures and compact 1:1 squares */
+.count-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count-row .count{flex:1 1 auto;min-width:0}
+.count-row.no-view .vbtn{display:none}
+.vbtn{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:999px;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:599px){
+  .vbtn{display:inline-flex}
+  .count-row .count{margin-right:0}
+  .coll-filter .cf-pick{flex:1 1 0;min-width:0}
+}

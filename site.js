@@ -711,25 +711,44 @@ function renderHome(){
   clock(); clearInterval(clockT); clockT = setInterval(clock, 20000);
 }
 
+/* ---- Grid size button (phones only): wide = one big picture per row, compact = two square 1:1 pictures per row. The choice is remembered. ---- */
+function viewCompact(){ try{ return localStorage.getItem('pw_grid') === 'compact'; }catch(e){ return false; } }
+function viewBtn(){
+  return '<button type="button" class="vbtn" aria-pressed="'+(viewCompact() ? 'true' : 'false')+'" aria-label="'+esc(t('view_compact'))+'" title="'+esc(t('view_compact'))+'">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>';
+}
+/* Column count, gap and tile height for a grid of width W (cw = column width, lh = height of a normal wide picture). */
+function gridSpec(W){
+  var compact = W < 600 && viewCompact();
+  var gap = compact ? 8 : (W < 600 ? 12 : 16), cols = compact ? 2 : (W < 600 ? 1 : (W < 900 ? 2 : 3));
+  var cw = Math.floor((W - (cols - 1) * gap) / cols);
+  return {compact: compact, gap: gap, cols: cols, cw: cw, lh: compact ? cw : Math.round(cw * 2 / 3)};
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.vbtn'); if(!b) return;
+  var on = !viewCompact(); try{ localStorage.setItem('pw_grid', on ? 'compact' : 'wide'); }catch(x){}
+  Array.prototype.forEach.call(document.querySelectorAll('.vbtn'), function(x){ x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  document.dispatchEvent(new Event('pwview'));
+});
+
 /* ---- Photography and My life (same gallery, different data) ----
    Every preview in a gallery has the same width: 1 column on phones, 2 on tablets, 3 on desktop.
    Wide photos are shown at 3:2. A tall photo is exactly as high as two wide ones plus the gap between them, so rows line up. Columns all start at the same top edge, and each photo goes
    into the shortest column, so photos keep the order written in data.js. */
 function renderGallery(cfg){
   main.innerHTML = '<div class="shell">' + pageHead(t(cfg.h), cfg.p ? t(cfg.p) : '') + (cfg.top || '') +
-    '<nav class="chips" id="chips" aria-label="'+esc(t(cfg.aria))+'"></nav><p class="count" id="count" aria-live="polite"></p>' + (cfg.covers ? '<div class="albums" id="albums"></div>' : '') + '<div class="jgrid" id="grid"></div></div>';
+    '<nav class="chips" id="chips" aria-label="'+esc(t(cfg.aria))+'"></nav><div class="count-row"><p class="count" id="count" aria-live="polite"></p>'+viewBtn()+'</div>' + (cfg.covers ? '<div class="albums" id="albums"></div>' : '') + '<div class="jgrid" id="grid"></div></div>';
   var featBox = $('.yt'); if(featBox) featBox.addEventListener('click', function(e){ var y = e.target.closest('.yt-play'); if(y) playYouTube(y.parentNode); });
   var grid = $('#grid'), items = [], nodes = [], laidW = 0, prevH = null;
   function isTall(p){ return !p.video && p.h > p.w; }
   function layout(){
     var W = grid.clientWidth; if(!W || !nodes.length) return;
     laidW = W;
-    var g = W < 600 ? 12 : 16, cols = W < 600 ? 1 : (W < 900 ? 2 : 3);
-    var cw = Math.floor((W - (cols - 1) * g) / cols), lh = Math.round(cw * 2 / 3), colH = [], k;
+    var sp = gridSpec(W), g = sp.gap, cols = sp.cols, cw = sp.cw, lh = sp.lh, colH = [], k;
     for(k = 0; k < cols; k++) colH.push(0);
     nodes.forEach(function(n, i){
       var c = 0; for(k = 1; k < cols; k++){ if(colH[k] < colH[c] - 0.5) c = k; }
-      var h = isTall(items[i]) ? 2 * lh + g : lh;
+      var h = (isTall(items[i]) && !sp.compact) ? 2 * lh + g : lh;
       n.style.width = cw + 'px'; n.style.height = h + 'px';
       n.style.left = (c * (cw + g)) + 'px'; n.style.top = colH[c] + 'px';
       colH[c] += h + g;
@@ -749,6 +768,7 @@ function renderGallery(cfg){
       if(prevH !== null && prevH !== h) window.scrollTo(0, 0);
       prevH = h; ab.hidden = !overview; grid.hidden = overview;
     }
+    $('.count-row').classList.toggle('no-view', overview);
     if(overview){
       items = []; nodes = []; grid.innerHTML = '';
       $('#count').textContent = t('album_count', cfg.albums.length);
@@ -787,6 +807,7 @@ function renderGallery(cfg){
   } else {
     addEventListener('resize', function(){ if(grid.clientWidth !== laidW) layout(); });
   }
+  document.addEventListener('pwview', layout);
   if(cfg.list) bindTabList($('#chips'));
   onHash(draw); draw();
 }
@@ -897,7 +918,7 @@ function renderCollections(){
       '<label class="cf-pick"><span class="cf-lbl">'+esc(t('filter_cats'))+'</span><select class="cf-cat">' +
       [{id:'all', name:{en:t('filter_all'), zh:t('filter_all')}}].concat(c.filter).map(function(x){
         return '<option value="'+x.id+'"'+(st.cat === x.id ? ' selected' : '')+'>'+esc(catLabel(c, x))+'</option>';
-      }).join('') + '</select></label></div>';
+      }).join('') + '</select></label>' + (c.land || c.alpha ? '' : viewBtn()) + '</div>';
   }
   function bodyOf(c){
     var vis = visibleItems(c);
@@ -983,13 +1004,12 @@ function renderCollections(){
     var W = g.clientWidth; if(!W) return;
     var id = g.getAttribute('data-c'), items = shownItems[id] || S.collections.filter(function(x){ return x.id === id; })[0].items;
     laidW[id] = W;
-    var gap = W < 600 ? 12 : 16, cols = W < 600 ? 1 : (W < 900 ? 2 : 3), colH = [], k;
-    var cw = Math.floor((W - (cols - 1) * gap) / cols), lh = Math.round(cw * 2 / 3);
+    var sp = gridSpec(W), gap = sp.gap, cols = sp.cols, cw = sp.cw, lh = sp.lh, colH = [], k;
     for(k = 0; k < cols; k++) colH.push(0);
     Array.prototype.forEach.call(g.children, function(n, i){
       var it = items[i], col = 0; if(!it) return;
       for(k = 1; k < cols; k++){ if(colH[k] < colH[col] - 0.5) col = k; }
-      var h = (it.w && it.h && it.h > it.w) ? 2 * lh + gap : lh;
+      var h = (it.w && it.h && it.h > it.w && !sp.compact) ? 2 * lh + gap : lh;
       n.style.width = cw + 'px'; n.style.height = h + 'px';
       n.style.left = (col * (cw + gap)) + 'px'; n.style.top = colH[col] + 'px';
       colH[col] += h + gap;
@@ -997,6 +1017,7 @@ function renderCollections(){
     g.style.height = (Math.max.apply(null, colH) - gap) + 'px';
   }
   function layoutAll(){ Array.prototype.forEach.call(main.querySelectorAll('.lgrid'), layoutOne); }
+  document.addEventListener('pwview', layoutAll);
   addEventListener('resize', function(){
     Array.prototype.forEach.call(main.querySelectorAll('.lgrid'), function(g){ if(g.clientWidth !== laidW[g.getAttribute('data-c')]) layoutOne(g); });
   });
